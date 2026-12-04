@@ -1,0 +1,4 @@
+# Runtime dependencies (bundled into the EXE).
+# Keep this file ASCII-only: pip on Japanese Windows may read it as cp932.
+segno==1.6.6
+pywin32==312; sys_platform == "win32"

@@ -1,0 +1,7 @@
+# Development / build dependencies. Keep this file ASCII-only.
+-r requirements.txt
+pyinstaller==6.22.3
+pytest>=8
+# S3 self-check (decode generated QR). Tests only, not bundled into the EXE.
+zxing-cpp
+pillow
