@@ -1,0 +1,29 @@
+{
+  "workbook_name_contains": "",
+  "sheet_name": "",
+  "source_columns": [
+    "C"
+  ],
+  "join_separator": "\t",
+  "target_column": "L",
+  "start_row": 2,
+  "poll_interval_sec": 1.0,
+  "qr": {
+    "error": "M",
+    "encoding": "utf-8",
+    "border": 4,
+    "scale": 10,
+    "size_mm": 15,
+    "boost_error": false,
+    "eci": false,
+    "max_version": null
+  },
+  "margin_pt": 2.0,
+  "auto_row_height": true,
+  "strip_whitespace": false,
+  "log_cell_values": false,
+  "backup_before_batch_save": true,
+  "com_retries": 10,
+  "com_retry_wait_sec": 0.5,
+  "block_autosave_workbook": false
+}
