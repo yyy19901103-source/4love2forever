@@ -109,7 +109,7 @@ def validate(cfg: dict) -> dict:
     cfg["target_column"] = str(cfg["target_column"]).strip().upper()
     column_to_index(cfg["target_column"])
     if cfg["target_column"] in cfg["source_columns"]:
-        raise ConfigError("target_column と source_columns が重複しています")
+        raise ConfigError("監視する列とQRを入れる列が同じです（target_column と source_columns の重複）")
 
     if not isinstance(cfg["start_row"], int) or not (1 <= cfg["start_row"] <= 1_048_576):
         raise ConfigError("start_row は 1 以上の整数で指定してください")
@@ -167,3 +167,51 @@ def load_config(path: str | os.PathLike | None = None) -> dict:
     if not isinstance(user, dict):
         raise ConfigError(f"{p} の最上位はオブジェクトにしてください")
     return validate(_deep_merge(DEFAULT_CONFIG, user))
+
+
+def parse_columns(text: str) -> list[str]:
+    """画面入力の列指定を配列にする。全角・小文字・区切り（, 、 + 空白）を許容。
+
+    "C" -> ["C"], "ｃ，ｄ" -> ["C", "D"], "C+D E" -> ["C", "D", "E"]
+    """
+    import unicodedata
+
+    t = unicodedata.normalize("NFKC", text or "").upper()
+    for sep in ("、", "+", ";", " ", "\t"):
+        t = t.replace(sep, ",")
+    cols = [c.strip() for c in t.split(",") if c.strip()]
+    if not cols:
+        raise ConfigError("列を入力してください（例: C　複数なら C,D,E）")
+    for c in cols:
+        column_to_index(c)
+    if len(set(cols)) != len(cols):
+        raise ConfigError("同じ列が2回指定されています")
+    return cols
+
+
+def apply_layout(cfg: dict, source_text: str, target_text: str, start_row_text: str) -> dict:
+    """画面で入力した「元の列・QR列・開始行」を反映した新しい設定を返す（検証済み）。"""
+    import unicodedata
+
+    new = copy.deepcopy(cfg)
+    new["source_columns"] = parse_columns(source_text)
+    tgt = parse_columns(target_text)
+    if len(tgt) != 1:
+        raise ConfigError("QR列は1列だけ指定してください（例: L）")
+    new["target_column"] = tgt[0]
+    s = unicodedata.normalize("NFKC", str(start_row_text)).strip()
+    if not s.isdigit():
+        raise ConfigError("開始行は数字で入力してください（例: 2）")
+    new["start_row"] = int(s)
+    return validate(new)
+
+
+def save_config(cfg: dict, path: str | os.PathLike | None = None) -> Path:
+    """設定を config.json に書く（UTF-8・日本語のまま・整形）。"""
+    p = Path(path) if path else app_base_dir() / "config.json"
+    tmp = p.with_suffix(p.suffix + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(cfg, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    os.replace(tmp, p)  # 書き込み途中で壊れないよう一時ファイル経由
+    return p
