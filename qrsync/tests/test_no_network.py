@@ -48,6 +48,6 @@ def test_build_inputs_are_ascii():
 
 def test_build_bat_uses_windows_null_device():
     """build.bat に Linux の /dev/null が混入すると cmd.exe で『指定されたパスが見つかりません』になる。"""
-    text = (SRC.parents[1] / "build.bat").read_text(encoding="ascii")
-    assert "/dev/" + "null" not in text
-    assert "\r\n" in text and "\n" not in text.replace("\r\n", "")
+    data = (SRC.parents[1] / "build.bat").read_bytes()
+    assert b"/dev/" + b"null" not in data
+    assert b"\r\n" in data and b"\n" not in data.replace(b"\r\n", b"")  # CRLF only
