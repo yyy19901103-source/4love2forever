@@ -26,10 +26,7 @@ echo --- [2/3] pyinstaller ---
 pyinstaller --noconfirm --clean qrsync.spec || goto :err
 
 echo --- [3/3] dist folder ---
-copy /y config.json dist\qrsync\ >/dev/null || goto :err
-copy /y README_*.md dist\qrsync\ >/dev/null || goto :err
-python tools\collect_licenses.py dist\qrsync\THIRD_PARTY_LICENSES.txt || goto :err
-if not exist dist\qrsync\logs mkdir dist\qrsync\logs
+python tools\finish_dist.py || goto :err
 
 echo.
 echo DONE: distribute the whole dist\qrsync folder. Start qrsync.exe.
