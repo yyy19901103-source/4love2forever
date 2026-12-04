@@ -2,3 +2,5 @@
 -r requirements.txt
 pyinstaller==6.22.3
 pytest>=7
+# 社内プロキシのSSL検査下でモデルをダウンロードするため（Windowsの証明書ストアを使用）
+truststore>=0.9

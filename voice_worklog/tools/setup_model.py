@@ -31,7 +31,25 @@ EXPECTED_SIZE = 713_097_333  # 2026-12-04 時点で取得したファイルの�
 KEEP = set(MODEL_FILES.values()) | {"README.md"}
 
 
+def _use_os_certificates():
+    """社内プロキシのSSL検査（独自証明書）に対応するため、Windowsの証明書ストアを使う。"""
+    try:
+        import truststore
+
+        truststore.inject_into_ssl()
+        return
+    except Exception:
+        pass
+    try:
+        from pip._vendor import truststore  # pip に同梱
+
+        truststore.inject_into_ssl()
+    except Exception:
+        pass
+
+
 def download(dst: str):
+    _use_os_certificates()
     print(f"ダウンロード: {URL}")
     print("（約713MB。社内プロキシがある場合は環境変数 HTTPS_PROXY を設定してください）")
     tmp = dst + ".part"
