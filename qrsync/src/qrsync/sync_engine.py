@@ -132,8 +132,18 @@ class SyncEngine:
             )
             return
         self.sheet.clear_note(row, self.col, NOTE_MARKER)
-        self.sheet.add_qr(row, self.col, png, self.shape_name(row), self.alt_text(want.hash),
-                          self.size_pt(), float(self.cfg["margin_pt"]), bool(self.cfg["auto_row_height"]))
+        try:
+            self.sheet.add_qr(row, self.col, png, self.shape_name(row), self.alt_text(want.hash),
+                              self.size_pt(), float(self.cfg["margin_pt"]), bool(self.cfg["auto_row_height"]))
+        except Exception as e:
+            if type(e).__name__ in ("ExcelBusyError", "ExcelDisconnectedError"):
+                raise  # 監視ループ側で待機・停止を判断する
+            # 1行の失敗で全体を止めない。known に入れないので次の周期で再試行される
+            self.known.pop(row, None)
+            result.errors += 1
+            result.error_rows.append(row)
+            self.log.error(f"row={row}\t{old or '-'} -> {want.hash}\tPASTE_FAILED\t{e!r}")
+            return
         self.known[row] = want.hash
         result.created += 1
         self.log.info(f"row={row}\t{old or '-'} -> {want.hash}\tOK{value_for_log(want.text, self.cfg)}")

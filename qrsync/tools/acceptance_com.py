@@ -159,7 +159,17 @@ def main() -> int:
         t0 = time.perf_counter()
         r = eng2.full_sync("T10")
         dt = time.perf_counter() - t0
-        check(f"T10 {n}行 全再生成", dt < 60 and consistent(ws, cfg, prefix)[0], f"{dt:.1f}s（実測）")
+        check(f"T10 {n}行 全再生成", dt < 60 and r.errors == 0 and consistent(ws, cfg, prefix)[0],
+              f"{dt:.1f}s（実測） 作成={r.created} 貼付失敗={r.errors} 失敗行={r.error_rows[:10]}")
+        if r.errors:
+            t0 = time.perf_counter()
+            r2 = eng2.poll_once()  # 失敗行は次の周期で再試行される
+            check("T10b 失敗行の再試行", r2.errors == 0 and consistent(ws, cfg, prefix)[0],
+                  f"{time.perf_counter() - t0:.1f}s 作成={r2.created} 失敗={r2.errors}")
+    except Exception as e:
+        check("例外で中断", False, repr(e))
+        import traceback
+        traceback.print_exc()
     finally:
         print("\n=== 結果 ===")
         for name, ok, d in RESULTS:

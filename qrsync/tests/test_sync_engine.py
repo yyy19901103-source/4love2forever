@@ -306,3 +306,40 @@ def test_T10_2000_rows_engine_time():
     assert r.created == 2000
     assert dt < 60
     consistent(sh, cfg)
+
+
+def test_paste_failure_isolated_and_retried():
+    """実機 T10 で AddPicture 周辺が 0x800A01A8 を返した。1行の失敗で全体を止めず、次の周期で再試行する。"""
+    sh, eng, cfg = make()
+    for i in range(2, 12):
+        sh.set(f"C{i}", f"V{i}")
+    orig = sh.add_qr
+    fail_rows = {5, 7}
+
+    def flaky(row, *a, **k):
+        if row in fail_rows:
+            raise RuntimeError("com_error -2146827864")
+        return orig(row, *a, **k)
+    sh.add_qr = flaky
+    r = eng.poll_once()
+    assert r.created == 8 and r.errors == 2 and r.error_rows == [5, 7]
+    assert sh.updating == 0
+    sh.add_qr = orig
+    r = eng.poll_once()
+    assert r.created == 2 and r.errors == 0
+    consistent(sh, cfg)
+
+
+def test_busy_during_paste_propagates():
+    sh, eng, cfg = make()
+    sh.set("C2", "X")
+
+    class ExcelBusyError(RuntimeError):
+        pass
+
+    def busy(*a, **k):
+        raise ExcelBusyError()
+    sh.add_qr = busy
+    with pytest.raises(ExcelBusyError):
+        eng.poll_once()
+    assert sh.updating == 0

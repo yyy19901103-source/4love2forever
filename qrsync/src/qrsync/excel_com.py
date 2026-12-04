@@ -41,6 +41,10 @@ XL_MOVE_AND_SIZE = 1
 MSO_FALSE = 0
 MSO_TRUE = -1
 MAX_ROW_HEIGHT_PT = 409.0
+# 0x800A01A8「オブジェクトが必要です」: Excel が一時的に Range を返せないことがある（実機 T10 で発生）
+VBA_E_OBJECT_REQUIRED = -2146827864
+RETRY_WITH_REFETCH = {VBA_E_OBJECT_REQUIRED}
+ADD_QR_ATTEMPTS = 3
 
 
 class ExcelBusyError(RuntimeError):
@@ -240,21 +244,40 @@ class ComSheet:
 
     def add_qr(self, row: int, column: str, png: bytes, name: str, alt: str,
                size_pt: float, margin_pt: float, auto_row_height: bool) -> Any:
-        cell = self._c(lambda: self.ws.Cells(row, column_to_index(column)))
+        """QR を貼る。Excel が一時的に「オブジェクトが必要です」(0x800A01A8) を返すことがあるため、
+        セルを取り直して最大 ADD_QR_ATTEMPTS 回やり直す。途中まで貼れた図形は消してからやり直す。"""
+        import pywintypes  # type: ignore
+
+        last_exc: Exception | None = None
+        for attempt in range(ADD_QR_ATTEMPTS):
+            shp = None
+            try:
+                shp = self._add_qr_once(row, column, png, name, alt, size_pt, margin_pt, auto_row_height)
+                return shp
+            except pywintypes.com_error as e:
+                last_exc = e
+                if _hresult(e) not in RETRY_WITH_REFETCH or attempt == ADD_QR_ATTEMPTS - 1:
+                    raise
+                time.sleep(self.cfg["com_retry_wait_sec"])
+        raise last_exc  # pragma: no cover
+
+    def _add_qr_once(self, row, column, png, name, alt, size_pt, margin_pt, auto_row_height):
+        ci = column_to_index(column)
+        cell = lambda: self.ws.Cells(row, ci)  # noqa: E731  毎回取り直す
         need = size_pt + 2 * margin_pt
-        row_h = float(self._c(lambda: cell.RowHeight))
-        col_w = float(self._c(lambda: cell.Width))
+        row_h = float(self._c(lambda: cell().RowHeight))
+        col_w = float(self._c(lambda: cell().Width))
         if auto_row_height and row_h < need:
             new_h = min(need, MAX_ROW_HEIGHT_PT)
 
             def _set_h():
-                cell.EntireRow.RowHeight = new_h
+                cell().EntireRow.RowHeight = new_h
             self._c(_set_h)
             row_h = new_h
         size = min(size_pt, row_h - 2 * margin_pt, col_w - 2 * margin_pt)
         size = max(size, 1.0)
-        left = float(self._c(lambda: cell.Left)) + margin_pt
-        top = float(self._c(lambda: cell.Top)) + margin_pt
+        left = float(self._c(lambda: cell().Left)) + margin_pt
+        top = float(self._c(lambda: cell().Top)) + margin_pt
 
         self._tmpdir.mkdir(parents=True, exist_ok=True)
         path = self._tmpdir / f"{uuid.uuid4().hex}.png"
@@ -273,7 +296,14 @@ class ComSheet:
             shp.Placement = XL_MOVE_AND_SIZE
             shp.Name = name
             shp.AlternativeText = alt
-        self._c(_props)
+        try:
+            self._c(_props)
+        except Exception:
+            try:  # 名前の付いていない図形を残さない
+                self._c(lambda: shp.Delete())
+            except Exception:
+                pass
+            raise
         return shp
 
     # --- エラー表示（セルのメモ。ツールが付けたものだけ操作） ---
