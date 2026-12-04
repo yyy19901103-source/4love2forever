@@ -1,14 +1,18 @@
 @echo off
 rem ===== QRSync build (PyInstaller onedir) =====
-rem Requires: Python 3.12/3.13 64bit on the build PC.
+rem Requires: Python 3.11-3.13 64bit on the build PC.
 rem Internet (or internal PyPI mirror) is used ONLY here to fetch libraries.
 rem The generated qrsync.exe never communicates over the network.
 rem (This file is ASCII-only on purpose to avoid cmd.exe code page issues.)
 setlocal
 cd /d %~dp0
 
+rem Use the 'py' launcher if present, otherwise 'python' on PATH.
+set PYEXE=python
+where py >nul 2>nul && set PYEXE=py -3
+%PYEXE% --version || goto :err
 if not exist .venv (
-  py -3 -m venv .venv || goto :err
+  %PYEXE% -m venv .venv || goto :err
 )
 call .venv\Scripts\activate.bat || goto :err
 python -m pip install -r requirements-dev.txt || goto :err
