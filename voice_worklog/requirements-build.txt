@@ -1,0 +1,4 @@
+# EXE 作成に必要（build_exe.bat が自動でインストール）
+-r requirements.txt
+pyinstaller==6.22.3
+pytest>=7

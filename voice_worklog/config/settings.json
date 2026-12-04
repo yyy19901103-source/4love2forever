@@ -1,0 +1,32 @@
+{
+  "_説明": "設定ファイル。値を変えたらアプリを再起動してください。_ で始まる項目はメモです。",
+  "host": "127.0.0.1",
+  "_host": "127.0.0.1 = このPCからのみ接続可（推奨・完全オフライン）",
+  "port": 8765,
+  "open_browser": true,
+  "num_threads": 2,
+  "_num_threads": "音声認識に使うCPUコア数。遅い場合は 4 に",
+  "decoding_method": "modified_beam_search",
+  "_decoding_method": "modified_beam_search = 区分キーワードを優先して聞き取る / greedy_search = 最速",
+  "hotwords_score": 1.5,
+  "min_confidence": 0.6,
+  "_min_confidence": "区分判定の信頼度がこれ未満なら「要確認」",
+  "min_audio_rms": 0.002,
+  "min_audio_sec": 0.4,
+  "max_audio_sec": 30,
+  "output_dir": "output",
+  "save_audio": false,
+  "_save_audio": "true にすると output/audio に録音を保存（精度検証用。運用では false 推奨）",
+  "ptt_key": "Space",
+  "_ptt_key": "押している間録音するキー（Space / F9 など）。USBフットスイッチをこのキーに割り当てると手がふさがっていても使える",
+  "work_category": {
+    "major_code": "01", "major_name": "作業時間",
+    "middle_code": "01", "middle_name": "正味作業",
+    "minor_code": "0A", "minor_name": "作業"
+  },
+  "unclassified_category": {
+    "major_code": "05", "major_name": "ロス時間",
+    "middle_code": "99", "middle_name": "未分類",
+    "minor_code": "99", "minor_name": "要確認"
+  }
+}

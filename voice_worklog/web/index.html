@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>音声作業記録</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --panel: #fff; --ink: #1d2433; --muted: #667085; --line: #d9dde3;
+    --work: #1a7f37; --loss: #c4320a; --idle: #667085; --accent: #1f5fbf; --warn: #b54708; --rec: #d92d20;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Yu Gothic UI", "Meiryo", system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+  header { display: flex; align-items: center; gap: 16px; padding: 10px 18px; background: #1d2433; color: #fff; flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; font-weight: 600; }
+  header .sp { flex: 1; }
+  header input { font-size: 15px; padding: 5px 8px; border-radius: 6px; border: 1px solid #98a2b3; width: 150px; }
+  .pill { font-size: 13px; padding: 3px 10px; border-radius: 999px; background: #344054; }
+  .pill.ok { background: #1a7f37; } .pill.err { background: var(--rec); } .pill.load { background: #b54708; }
+  main { display: grid; grid-template-columns: minmax(340px, 460px) 1fr; gap: 14px; padding: 14px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  h2 { font-size: 14px; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+  .status { border-left: 8px solid var(--idle); }
+  .status.work { border-left-color: var(--work); } .status.loss { border-left-color: var(--loss); }
+  .mode { font-size: 26px; font-weight: 700; }
+  .status.work .mode { color: var(--work); } .status.loss .mode { color: var(--loss); }
+  .task { font-size: 18px; margin-top: 4px; }
+  .cat { font-size: 15px; color: var(--muted); margin-top: 4px; min-height: 1.3em; }
+  .elapsed { font-size: 40px; font-variant-numeric: tabular-nums; font-weight: 700; margin-top: 6px; }
+  #ptt { width: 100%; height: 150px; border: none; border-radius: 14px; background: var(--accent); color: #fff;
+         font-size: 26px; font-weight: 700; cursor: pointer; user-select: none; touch-action: none; margin-top: 12px; }
+  #ptt.rec { background: var(--rec); animation: pulse 1s infinite; }
+  #ptt.busy { background: #475467; }
+  #ptt:disabled { background: #98a2b3; cursor: not-allowed; }
+  @keyframes pulse { 50% { filter: brightness(1.2); } }
+  .level { height: 8px; background: #eaecf0; border-radius: 4px; margin-top: 8px; overflow: hidden; }
+  .level > div { height: 100%; width: 0; background: var(--work); transition: width .05s; }
+  .hint { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .result { margin-top: 10px; padding: 10px; border-radius: 8px; background: #f2f4f7; min-height: 64px; font-size: 15px; }
+  .result .said { font-size: 18px; font-weight: 600; }
+  .result.ng { background: #fef3f2; } .result.ok { background: #ecfdf3; } .result.warn { background: #fffaeb; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+  button.b { font-size: 15px; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  button.b:hover { background: #f2f4f7; }
+  button.b.pri { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.b.work { border-color: var(--work); color: var(--work); font-weight: 600; }
+  button.b.loss { border-color: var(--loss); color: var(--loss); font-weight: 600; }
+  select, input[type=text] { font-size: 15px; padding: 8px; border-radius: 8px; border: 1px solid var(--line); }
+  #textInput { flex: 1; min-width: 160px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 6px 5px; text-align: left; vertical-align: top; }
+  th { background: #f9fafb; position: sticky; top: 0; }
+  tr.review td { background: #fffaeb; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td select { font-size: 12px; padding: 3px; max-width: 230px; }
+  .tablewrap { max-height: 60vh; overflow: auto; }
+  .summary { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; margin-bottom: 8px; }
+  .summary b { font-size: 18px; }
+  .msg { padding: 8px 10px; border-radius: 8px; background: #fffaeb; color: var(--warn); margin-bottom: 8px; display: none; font-size: 14px; }
+  .tag { font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #fef0c7; color: var(--warn); margin-left: 4px; }
+  .tag.fix { background: #d1e9ff; color: #175cd3; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>音声作業記録</h1>
+  <span class="pill" id="asrPill">音声認識：確認中</span>
+  <span class="sp"></span>
+  <label>作業者 <input id="worker" type="text" placeholder="氏名・社員番号"></label>
+  <span id="clock" class="pill"></span>
+</header>
+<div id="globalMsg" class="msg" style="margin:10px 14px 0"></div>
+<main>
+  <div>
+    <section class="status idle" id="statusBox">
+      <h2>現在の状態</h2>
+      <div class="mode" id="mode">待機中</div>
+      <div class="task" id="task">作業：未選択</div>
+      <div class="cat" id="cat"></div>
+      <div class="elapsed" id="elapsed">--:--</div>
+    </section>
+
+    <section style="margin-top:14px">
+      <button id="ptt" disabled>準備中…</button>
+      <div class="level"><div id="level"></div></div>
+      <div class="hint" id="pttHint"></div>
+      <div class="row" style="margin-top:4px">
+        <label class="hint"><input type="checkbox" id="toggleMode"> タップで録音開始／もう一度タップで停止（手袋・スマホ向け）</label>
+      </div>
+      <div class="result" id="result">話し方の例：「A作業開始」「クレーン待ちで中断」「クレーン空いたので再開」「作業終了」</div>
+      <div class="row">
+        <button class="b" id="undoBtn" title="直前の操作を取り消す">↶ 取り消し</button>
+        <input id="textInput" type="text" placeholder="文字で入力（例：部品待ちで中断）">
+        <button class="b pri" id="textBtn">送信</button>
+      </div>
+    </section>
+
+    <section style="margin-top:14px">
+      <h2>ボタン操作（音声が使えないとき）</h2>
+      <div class="row" id="taskButtons"></div>
+      <div class="row">
+        <select id="lossSelect" style="flex:1"></select>
+        <button class="b loss" id="pauseBtn">中断</button>
+        <button class="b work" id="resumeBtn">再開</button>
+        <button class="b" id="endBtn">作業終了</button>
+      </div>
+    </section>
+  </div>
+
+  <section>
+    <h2>本日の記録 <span id="day"></span></h2>
+    <div class="summary" id="summary"></div>
+    <div class="row" style="margin:0 0 8px">
+      <a class="b" id="dlBtn" href="/api/download" style="text-decoration:none;color:inherit;border:1px solid var(--line);padding:8px 12px;border-radius:8px">CSVをダウンロード</a>
+      <span class="hint">CSVは output フォルダにも自動保存されます。黄色の行は区分の確認が必要です（右端で修正）。</span>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>#</th><th>作業</th><th>区分</th><th>開始</th><th>終了</th><th class="num">分</th><th>発話</th><th>修正</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <details style="margin-top:10px">
+      <summary>区分表と話し方の一覧</summary>
+      <div id="catList" class="hint"></div>
+    </details>
+  </section>
+</main>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+let S = null;            // サーバー状態
+let rec = null;          // 録音中の情報
+let audio = null;        // {stream, ctx}
+let busy = false;
+let serverOffset = 0;    // サーバー時刻 - ブラウザ時刻（秒）
+let workerDirty = false; // 作業者名を編集中（保存前）
+
+// ------------------------------------------------------------------ 通信
+async function api(path, body) {
+  const opt = body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)};
+  const r = await fetch(path, opt);
+  return r.json();
+}
+async function refresh() {
+  try {
+    S = await api("/api/state");
+    serverOffset = S.now - Date.now() / 1000;
+    render();
+  } catch (e) {
+    showGlobal("アプリ本体と通信できません。黒い画面（VoiceWorkLog）が起動しているか確認してください。");
+  }
+}
+
+// ------------------------------------------------------------------ 表示
+const MODE_JP = {idle: "待機中", work: "作業中", loss: "中断中"};
+function fmtHM(s) { return s ? s.slice(11, 16) : ""; }
+function showGlobal(t) { const m = $("globalMsg"); m.textContent = t; m.style.display = t ? "block" : "none"; }
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+function render() {
+  if (!S) return;
+  // 音声認識の状態
+  const p = $("asrPill");
+  if (S.asr.status === "ready") { p.className = "pill ok"; p.textContent = "音声認識：準備完了（オフライン）"; }
+  else if (S.asr.status === "loading") { p.className = "pill load"; p.textContent = "音声認識：読み込み中…"; }
+  else { p.className = "pill err"; p.textContent = "音声認識：使用不可"; }
+  const warn = [];
+  if (S.asr.status === "error") warn.push("音声認識エラー: " + S.asr.error + "（文字入力・ボタン操作は使えます）");
+  if (S.error) warn.push(S.error);
+  (S.warnings || []).forEach(w => warn.push("設定の注意: " + w));
+  showGlobal(warn.join("\n"));
+  const ptt = $("ptt");
+  if (!rec && !busy) {
+    ptt.disabled = S.asr.status !== "ready";
+    ptt.textContent = S.asr.status === "ready" ? ($("toggleMode").checked ? "🎤 タップして話す" : "🎤 押しながら話す")
+                     : (S.asr.status === "loading" ? "準備中…" : "音声認識が使えません");
+  }
+  $("pttHint").textContent = `キーボードの「${S.ptt_key}」キーを押している間も録音します（USBフットスイッチ可）。`;
+
+  if (document.activeElement !== $("worker") && !workerDirty) $("worker").value = S.worker || "";
+  $("day").textContent = S.day ? `${S.day.slice(0,4)}/${S.day.slice(4,6)}/${S.day.slice(6)}` : "";
+
+  // 状態
+  const box = $("statusBox");
+  box.className = "status " + S.mode;
+  $("mode").textContent = MODE_JP[S.mode] || S.mode;
+  $("task").textContent = "作業：" + (S.task ? S.task.name : "未選択");
+  $("cat").textContent = S.open && S.mode === "loss"
+      ? `区分：${S.open.category.label}${S.open.needs_review ? "（要確認）" : ""}` : (S.open ? "" : "");
+
+  // 作業ボタン・区分選択（初回のみ作る）
+  if (!$("taskButtons").dataset.built) {
+    $("taskButtons").innerHTML = S.tasks.map(t =>
+      `<button class="b work" data-task="${esc(t.code)}">${esc(t.name)} 開始</button>`).join("");
+    $("taskButtons").dataset.built = "1";
+    $("lossSelect").innerHTML = S.categories.map(c => `<option value="${esc(c.key)}">${esc(c.label)}</option>`).join("");
+    $("catList").innerHTML =
+      "<p><b>話し方</b>：「（作業名）開始」「（理由）で中断」「（理由）が解消したので再開」「作業終了」。理由だけ（例：クレーン待ち）でも中断として記録します。</p>" +
+      "<table><tr><th>作業</th><th>言葉</th></tr>" + S.tasks.map(t => `<tr><td>${esc(t.name)}</td><td>${esc(t.keywords.join("、"))}</td></tr>`).join("") + "</table><br>" +
+      "<table><tr><th>区分</th><th>言葉</th></tr>" + S.categories.map(c => `<tr><td>${esc(c.label)}</td><td>${esc(c.keywords.join("、"))}</td></tr>`).join("") + "</table>";
+  }
+
+  // 記録表（記録中の区間を先頭に）
+  const opts = (sel) => S.categories.map(c => `<option value="${esc(c.key)}"${c.key === sel ? " selected" : ""}>${esc(c.label)}</option>`).join("");
+  const keyOf = (r) => `${r.major_code}-${r.middle_code}-${r.minor_code}`;
+  let html = "";
+  if (S.open) {
+    const o = S.open, c = o.category;
+    const isWork = `${c.major_code}-${c.middle_code}-${c.minor_code}` === S.work_category_key;
+    html += `<tr class="${o.needs_review ? "review" : ""}"><td>記録中</td><td>${esc(o.task ? o.task.name : "(作業未選択)")}</td>
+      <td>${esc(c.label)}${o.needs_review ? '<span class="tag">要確認</span>' : ""}</td><td>${fmtHM(fmtTs(o.start))}</td><td>…</td><td class="num"></td>
+      <td>${esc(o.start_text)}</td><td>${isWork ? "" : `<select data-id="open"><option value="">修正…</option>${opts("")}</select>`}</td></tr>`;
+  }
+  const rows = [...S.rows].reverse();
+  html += rows.map(r => {
+    const isWork = keyOf(r) === S.work_category_key;
+    return `<tr class="${r.needs_review === "1" ? "review" : ""}"><td>${esc(r.id)}</td><td>${esc(r.task_name)}</td>
+      <td>${esc(`${r.major_code}.${r.major_name}/${r.middle_code}：${r.middle_name}/${r.minor_code}：${r.minor_name}`)}
+          ${r.needs_review === "1" ? '<span class="tag">要確認</span>' : ""}${r.corrected === "1" ? '<span class="tag fix">修正済</span>' : ""}</td>
+      <td>${fmtHM(r.start)}</td><td>${fmtHM(r.end)}</td><td class="num">${esc(r.minutes)}</td>
+      <td>${esc(r.start_text)}${r.end_text ? " → " + esc(r.end_text) : ""}</td>
+      <td>${isWork ? "" : `<select data-id="${esc(r.id)}"><option value="">修正…</option>${opts("")}</select>`}</td></tr>`;
+  }).join("");
+  $("rows").innerHTML = html || `<tr><td colspan="8" class="hint">まだ記録がありません。「A作業開始」と話してみてください。</td></tr>`;
+
+  // 集計
+  let work = 0, loss = 0, review = 0; const byCat = {};
+  S.rows.forEach(r => {
+    const m = parseFloat(r.minutes) || 0;
+    if (keyOf(r) === S.work_category_key) work += m; else { loss += m; byCat[r.minor_name] = (byCat[r.minor_name] || 0) + m; }
+    if (r.needs_review === "1") review++;
+  });
+  const top = Object.entries(byCat).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${esc(k)} ${v.toFixed(1)}分`).join("、");
+  $("summary").innerHTML = `<span>作業 <b>${work.toFixed(1)}</b>分</span><span>中断 <b>${loss.toFixed(1)}</b>分</span>` +
+    `<span>要確認 <b>${review}</b>件</span>` + (top ? `<span>中断の上位：${top}</span>` : "");
+  $("undoBtn").disabled = !S.can_undo;
+}
+function fmtTs(ts) {
+  const d = new Date(ts * 1000), z = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`;
+}
+function tick() {
+  const now = new Date();
+  $("clock").textContent = now.toLocaleTimeString("ja-JP", {hour: "2-digit", minute: "2-digit", second: "2-digit"});
+  if (S && S.open) {
+    const sec = Math.max(0, Date.now() / 1000 + serverOffset - S.open.start);
+    const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = Math.floor(sec % 60);
+    $("elapsed").textContent = (h ? h + ":" : "") + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+  } else $("elapsed").textContent = "--:--";
+}
+
+function showResult(res) {
+  const box = $("result");
+  const review = res.ok && /要確認/.test(res.message || "");
+  box.className = "result " + (review ? "warn" : (res.ok ? "ok" : "ng"));
+  const said = res.text ? `<div class="said">「${esc(res.text)}」</div>` : "";
+  let detail = "";
+  const c = res.classification;
+  if (c && c.category && (res.event === "PAUSE" || res.event === "RESUME")) {
+    detail = `<div class="hint">判定区分：${esc(c.category.label)}（信頼度 ${Math.round(c.category_confidence * 100)}%${c.category_fuzzy ? "・あいまい一致" : ""}）</div>`;
+  }
+  const t = res.asr_sec !== undefined ? `<div class="hint">音声 ${res.audio_sec}秒 → 認識 ${res.asr_sec}秒</div>` : "";
+  box.innerHTML = said + `<div>${esc(res.message)}</div>` + detail + t;
+}
+
+// ------------------------------------------------------------------ 録音
+async function ensureAudio() {
+  if (audio) return audio;
+  if (!navigator.mediaDevices || !window.isSecureContext) {
+    throw new Error("このURLではマイクを使えません。http://127.0.0.1 で開いてください。");
+  }
+  const stream = await navigator.mediaDevices.getUserMedia({audio: {channelCount: 1, echoCancellation: false, noiseSuppression: true, autoGainControl: true}});
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  audio = {stream, ctx};
+  return audio;
+}
+async function startRec() {
+  if (rec || busy || !S || S.asr.status !== "ready") return;
+  try {
+    const {stream, ctx} = await ensureAudio();
+    await ctx.resume();
+    const src = ctx.createMediaStreamSource(stream);
+    const proc = ctx.createScriptProcessor(4096, 1, 1);
+    const chunks = [];
+    proc.onaudioprocess = (e) => {
+      const d = e.inputBuffer.getChannelData(0);
+      chunks.push(new Float32Array(d));
+      let s = 0; for (let i = 0; i < d.length; i += 8) s += d[i] * d[i];
+      $("level").style.width = Math.min(100, Math.sqrt(s / (d.length / 8)) * 400) + "%";
+    };
+    src.connect(proc); proc.connect(ctx.destination);
+    rec = {src, proc, chunks, start: Date.now(), sr: ctx.sampleRate};
+    rec.timer = setTimeout(stopRec, 30000); // 最大30秒
+    $("ptt").classList.add("rec"); $("ptt").textContent = $("toggleMode").checked ? "● 録音中（タップで停止）" : "● 録音中（離すと送信）";
+  } catch (e) {
+    showResult({ok: false, message: "マイクを使えません: " + (e.message || e) + "（ブラウザのアドレスバー左の鍵マークでマイクを許可してください）"});
+  }
+}
+async function stopRec() {
+  if (!rec) return;
+  const r = rec; rec = null;
+  clearTimeout(r.timer);
+  await new Promise(res => setTimeout(res, 250)); // 語尾の取りこぼし防止
+  r.src.disconnect(); r.proc.disconnect(); r.proc.onaudioprocess = null;
+  $("level").style.width = "0";
+  const n = r.chunks.reduce((a, c) => a + c.length, 0);
+  const buf = new Float32Array(n); let o = 0; r.chunks.forEach(c => { buf.set(c, o); o += c.length; });
+  busy = true; $("ptt").classList.remove("rec"); $("ptt").classList.add("busy"); $("ptt").textContent = "認識中…";
+  try {
+    const resp = await fetch("/api/audio", {method: "POST", headers: {"Content-Type": "application/octet-stream",
+      "X-Sample-Rate": String(r.sr), "X-Start-Time": String(r.start)}, body: buf.buffer});
+    showResult(await resp.json());
+  } catch (e) {
+    showResult({ok: false, message: "送信に失敗しました: " + e});
+  } finally {
+    busy = false; $("ptt").classList.remove("busy");
+    await refresh();
+  }
+}
+
+// ------------------------------------------------------------------ 操作
+const ptt = $("ptt");
+ptt.addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  if ($("toggleMode").checked) { rec ? stopRec() : startRec(); }
+  else { ptt.setPointerCapture(e.pointerId); startRec(); }
+});
+ptt.addEventListener("pointerup", () => { if (!$("toggleMode").checked) stopRec(); });
+ptt.addEventListener("pointercancel", () => { if (!$("toggleMode").checked) stopRec(); });
+ptt.addEventListener("contextmenu", (e) => e.preventDefault());
+$("toggleMode").addEventListener("change", () => { localStorage.setItem("vwl_toggle", $("toggleMode").checked ? "1" : ""); render(); });
+$("toggleMode").checked = localStorage.getItem("vwl_toggle") === "1";
+
+function isTyping() { const a = document.activeElement; return a && (a.tagName === "INPUT" && a.type === "text" || a.tagName === "SELECT"); }
+document.addEventListener("keydown", (e) => {
+  if (!S || e.code !== S.ptt_key || e.repeat || isTyping()) return;
+  e.preventDefault();
+  if ($("toggleMode").checked) { rec ? stopRec() : startRec(); } else startRec();
+});
+document.addEventListener("keyup", (e) => {
+  if (!S || e.code !== S.ptt_key || isTyping()) return;
+  e.preventDefault();
+  if (!$("toggleMode").checked) stopRec();
+});
+
+async function sendText() {
+  const t = $("textInput").value.trim(); if (!t) return;
+  showResult(await api("/api/text", {text: t}));
+  $("textInput").value = ""; await refresh();
+}
+$("textBtn").onclick = sendText;
+$("textInput").addEventListener("keydown", (e) => { if (e.key === "Enter") sendText(); });
+$("undoBtn").onclick = async () => { showResult(await api("/api/undo", {})); await refresh(); };
+$("taskButtons").addEventListener("click", async (e) => {
+  const code = e.target.dataset.task; if (!code) return;
+  showResult(await api("/api/action", {event: "START", task: code})); await refresh();
+});
+$("pauseBtn").onclick = async () => { showResult(await api("/api/action", {event: "PAUSE", category: $("lossSelect").value})); await refresh(); };
+$("resumeBtn").onclick = async () => { showResult(await api("/api/action", {event: "RESUME"})); await refresh(); };
+$("endBtn").onclick = async () => { showResult(await api("/api/action", {event: "END"})); await refresh(); };
+$("rows").addEventListener("change", async (e) => {
+  if (e.target.tagName !== "SELECT" || !e.target.value) return;
+  showResult(await api("/api/correct", {id: e.target.dataset.id, key: e.target.value})); await refresh();
+});
+let workerTimer = null;
+async function saveWorker() {
+  clearTimeout(workerTimer);
+  if (!workerDirty) return;
+  await api("/api/worker", {name: $("worker").value});
+  workerDirty = false;
+}
+$("worker").addEventListener("input", () => {
+  workerDirty = true;
+  clearTimeout(workerTimer);
+  workerTimer = setTimeout(saveWorker, 500);
+});
+$("worker").addEventListener("change", saveWorker);
+$("dlBtn").addEventListener("click", (e) => { if (!S || !S.rows.length) { e.preventDefault(); showResult({ok: false, message: "まだ記録がありません。"}); } });
+
+refresh();
+setInterval(tick, 1000);
+setInterval(() => { if (!rec && !busy && !isTyping()) refresh(); }, 3000);
+</script>
+</body>
+</html>
