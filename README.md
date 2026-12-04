@@ -66,3 +66,10 @@ python mermaid_scheduler.py sample.mmd --json
 - リソース（担当者、工数）最適化
 - Web UI（Streamlit / FastAPI + フロント）
 - Mermaid live preview 連携
+
+---
+
+## 音声作業記録（voice_worklog/）
+
+作業者の発話を音声認識し、区分表に自動で当てはめて作業・ロス時間の CSV を作るオフラインアプリ。
+詳細は [voice_worklog/README.md](voice_worklog/README.md) を参照。
