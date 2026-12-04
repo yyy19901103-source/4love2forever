@@ -1,5 +1,6 @@
-# 実行に必要（setup.bat が自動でインストール）
+# Runtime packages (installed by setup.bat). ASCII-only on purpose:
+# old pip decodes this file with the Windows code page (cp932).
 sherpa-onnx==2.0.3
 numpy>=1.24,<3
-# 漢字の読み照合（同音の誤変換・ひらがな出力に強くする）。無くても動く（自動で無効化）
+# Kanji reading match (optional; the app falls back automatically if missing)
 pyopenjtalk-plus==0.4.1.post10

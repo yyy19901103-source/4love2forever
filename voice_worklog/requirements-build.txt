@@ -1,6 +1,6 @@
-# EXE 作成に必要（build_exe.bat が自動でインストール）
+# Build packages (installed by setup.bat / build_exe.bat). ASCII-only on purpose.
 -r requirements.txt
 pyinstaller==6.22.3
 pytest>=7
-# 社内プロキシのSSL検査下でモデルをダウンロードするため（Windowsの証明書ストアを使用）
+# Use the Windows certificate store for downloads behind an SSL-inspecting proxy
 truststore>=0.9
