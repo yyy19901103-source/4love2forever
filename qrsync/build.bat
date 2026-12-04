@@ -6,6 +6,8 @@ rem The generated qrsync.exe never communicates over the network.
 rem (This file is ASCII-only on purpose to avoid cmd.exe code page issues.)
 setlocal
 cd /d %~dp0
+rem Force UTF-8 mode so pip/pytest/pyinstaller do not decode files as cp932.
+set PYTHONUTF8=1
 
 rem Use the 'py' launcher if present, otherwise 'python' on PATH.
 set PYEXE=python

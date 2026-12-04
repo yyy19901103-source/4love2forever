@@ -35,3 +35,12 @@ def test_segno_png_path_has_no_network(monkeypatch):
     from qrsync import qrgen
     from qrsync.config import DEFAULT_CONFIG
     assert qrgen.make_qr_png("ABC123", DEFAULT_CONFIG["qr"])
+
+
+def test_build_inputs_are_ascii():
+    """pip / cmd.exe が日本語 Windows で cp932 として読んでも壊れないよう、ビルド入力は ASCII のみ。"""
+    root = SRC.parents[1]
+    for name in ["requirements.txt", "requirements-dev.txt", "qrsync.spec", "run_qrsync.py", "build.bat"]:
+        data = (root / name).read_bytes()
+        bad = [i for i, b in enumerate(data) if b > 0x7F]
+        assert not bad, f"{name}: 非ASCII文字あり（位置 {bad[:3]}）"
