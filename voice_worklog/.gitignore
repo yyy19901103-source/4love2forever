@@ -1,0 +1,9 @@
+.venv/
+build/
+dist/
+output/
+models/
+*.spec
+__pycache__/
+eval/_work/
+eval/eval_result_*.csv

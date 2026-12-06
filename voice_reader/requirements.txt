@@ -1,0 +1,2 @@
+# voicevox_core 0.17.1 is installed by tools/setup_engine.py (wheel from GitHub releases)
+# No other runtime dependencies (standard library only).

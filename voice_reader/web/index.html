@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>やさしい読み上げ</title>
+<style>
+:root{
+  --bg:#f6f4fb; --card:#fff; --ink:#2b2838; --sub:#6d6880; --line:#e3dff0;
+  --pri:#7c5cd6; --pri2:#efe9ff; --ok:#1f9d6b; --ng:#d64545; --warn:#c98a00; --hl:#fff4c7;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Meiryo UI","Yu Gothic UI","Hiragino Sans",sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header h1{font-size:18px;margin:0;color:var(--pri)}
+#status{font-size:12px;padding:3px 10px;border-radius:12px;background:#eee}
+#status.ready{background:#dcf5e9;color:var(--ok)} #status.error{background:#fde2e2;color:var(--ng)} #status.loading{background:#fff1cc;color:var(--warn)}
+.grow{flex:1}
+main{display:grid;grid-template-columns:330px 1fr;gap:14px;padding:14px;max-width:1500px;margin:0 auto}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--sub);font-weight:bold}
+label.row{display:flex;align-items:center;gap:8px;margin:6px 0}
+label.row span.k{width:78px;color:var(--sub);font-size:13px;flex:none}
+label.row input[type=range]{flex:1}
+label.row output{width:44px;text-align:right;font-variant-numeric:tabular-nums}
+select,input[type=text],input[type=number],textarea{font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;color:var(--ink)}
+select{width:100%}
+textarea{width:100%;resize:vertical}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;color:var(--ink)}
+button:hover{border-color:var(--pri)}
+button.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
+button.pri:hover{filter:brightness(1.08)}
+button.big{font-size:16px;padding:9px 18px;border-radius:10px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.sm{padding:2px 8px;font-size:12px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.muted{color:var(--sub);font-size:12px}
+.tabs{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button{border-radius:8px 8px 0 0;border-bottom:none;background:#f1eef9}
+.tabs button.on{background:#fff;border-color:var(--pri);color:var(--pri);font-weight:bold}
+.tab{display:none}.tab.on{display:block}
+#player{position:sticky;top:52px;z-index:10;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:10px}
+#nowText{flex:1;min-width:200px;color:var(--sub);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.block{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;background:#fff}
+.block>.bh{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#f7f5fd;border-bottom:1px solid var(--line);border-radius:10px 10px 0 0}
+.block>.bh b{flex:1}
+.sent{display:grid;grid-template-columns:34px 1fr auto;gap:6px;align-items:start;padding:5px 8px;border-bottom:1px dashed var(--line)}
+.sent:last-child{border-bottom:none}
+.sent.playing{background:var(--hl)}
+.sent .no{color:var(--sub);font-size:12px;padding-top:4px;text-align:right}
+.sent .tx{padding:3px 0;line-height:1.6;cursor:text}
+.sent .kana{display:block;color:#8a83a3;font-size:12px;letter-spacing:.5px;word-break:break-all}
+.sent .kana.edited{color:#b05cc0}
+.sent .tags{display:flex;gap:4px;flex-wrap:wrap}
+.tag{font-size:11px;padding:1px 6px;border-radius:9px;background:var(--pri2);color:var(--pri)}
+.tag.para{background:#eef6ff;color:#3a6fb5}
+.editor{grid-column:1/-1;background:#faf9ff;border:1px solid var(--line);border-radius:10px;padding:10px;margin:4px 0 6px}
+.phr{display:inline-flex;flex-direction:column;align-items:center;margin:4px 0;vertical-align:top}
+.phr .ms{display:flex;align-items:flex-end;height:52px;padding:0 2px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.mora{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:26px;cursor:pointer;user-select:none;height:100%}
+.mora .bar{width:18px;border-radius:4px 4px 0 0;background:#c9bdf2}
+.mora.hi .bar{background:var(--pri)}
+.mora .t{font-size:13px;line-height:18px}
+.mora.dv .t{color:#aaa;text-decoration:underline dotted}
+.mora.acc .t{color:var(--ng);font-weight:bold}
+.mora.acc::after{content:"";}
+.split{width:6px;height:40px;cursor:col-resize;align-self:center;border-radius:3px}
+.split:hover{background:#ddd}
+.sep{display:inline-flex;align-items:center;justify-content:center;width:26px;height:52px;margin:4px 1px;cursor:pointer;color:var(--sub);font-weight:bold;border-radius:6px;vertical-align:top}
+.sep:hover{background:#eee}
+.phr .ctl{display:flex;gap:2px;margin-top:2px;font-size:11px;align-items:center}
+.phr .ctl button{padding:0 5px;font-size:11px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+@media (max-width:700px){.grid2{grid-template-columns:1fr}}
+table.t{border-collapse:collapse;width:100%;font-size:13px}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:middle}
+table.t th{background:#f7f5fd;position:sticky;top:0}
+table.t input{width:100%}
+.scroll{max-height:60vh;overflow:auto}
+#toast{position:fixed;right:16px;bottom:16px;max-width:460px;padding:10px 14px;border-radius:10px;background:#333;color:#fff;font-size:13px;white-space:pre-wrap;display:none;z-index:50}
+#toast.ng{background:var(--ng)} #toast.ok{background:var(--ok)}
+.credit{font-size:12px;color:var(--sub)}
+.dis{color:#aaa}
+#selAdd{position:absolute;display:none;z-index:30}
+dialog{border:1px solid var(--line);border-radius:12px;max-width:900px;width:92vw}
+.pill{display:inline-block;padding:1px 7px;border-radius:9px;font-size:11px;background:#eee}
+.pill.ok{background:#dcf5e9;color:var(--ok)} .pill.ng{background:#fde2e2;color:var(--ng)}
+kbd{border:1px solid #ccc;border-bottom-width:2px;border-radius:4px;padding:0 4px;font-size:12px;background:#fafafa}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎀 やさしい読み上げ</h1>
+  <span id="status" class="loading">準備中…</span>
+  <span class="grow"></span>
+  <span class="muted" id="ver"></span>
+</header>
+
+<main>
+<!-- ============================== 声の設定 ============================== -->
+<section>
+  <div class="card">
+    <h2>声のプリセット</h2>
+    <select id="presetSel"></select>
+    <div class="muted" id="presetNote" style="margin-top:4px"></div>
+    <div class="btns" style="margin-top:8px">
+      <button id="btnSavePreset">今の設定を保存</button>
+      <button id="btnDelPreset">削除</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>声（キャラクター・スタイル）</h2>
+    <select id="spkSel"></select>
+    <select id="styleSel" style="margin-top:6px"></select>
+    <div class="muted" id="voiceInfo" style="margin-top:6px"></div>
+    <div class="btns" style="margin-top:8px">
+      <button id="btnTry">▶ 試聴</button>
+      <button id="btnFind">声を探す（一覧）</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>微調整（全体）</h2>
+    <div id="sliders"></div>
+    <div class="btns" style="margin-top:6px"><button id="btnResetParams" class="sm">プリセットの値に戻す</button></div>
+  </div>
+
+  <div class="card">
+    <h2>クレジット（音声を使うときに表記）</h2>
+    <div id="credits" class="credit">—</div>
+  </div>
+</section>
+
+<!-- ============================== 本文 ============================== -->
+<section>
+  <div class="tabs" id="tabs">
+    <button data-tab="tabText" class="on">📝 文章</button>
+    <button data-tab="tabSlides">📊 スライド（PowerPoint）</button>
+    <button data-tab="tabDict">📖 読み辞書</button>
+    <button data-tab="tabRepl">🔁 置換ルール</button>
+    <button data-tab="tabHelp">❓ 使い方・規約</button>
+  </div>
+
+  <div id="player">
+    <button id="btnPlay" class="pri big" title="Space キー">▶ 再生</button>
+    <button id="btnStop" class="big">■ 停止</button>
+    <label class="muted"><input type="checkbox" id="chkLoop"> 繰り返し</label>
+    <span id="nowText">文をクリックすると、その文から再生できます。</span>
+    <button id="btnExport">💾 WAVで保存</button>
+  </div>
+
+  <!-- 文章 -->
+  <div class="tab on" id="tabText">
+    <div class="card">
+      <h2>読み上げる文章（貼り付けてください）</h2>
+      <textarea id="srcText" rows="6" placeholder="ここに文章を貼り付けて「読み込む」を押します。空行は段落の区切りになり、少し長めに間を取ります。"></textarea>
+      <div class="btns" style="margin-top:8px">
+        <button id="btnLoad" class="pri">読み込む（文に分ける）</button>
+        <button id="btnAppend">後ろに追加</button>
+        <button id="btnSample">サンプル</button>
+        <span class="grow"></span>
+        <button id="btnSaveProj">📁 作業を保存</button>
+        <button id="btnOpenProj">📂 作業を開く</button>
+        <input type="file" id="projFile" accept=".json,application/json" style="display:none">
+      </div>
+      <div class="muted" style="margin-top:6px">読み上げ中の文は黄色になります。文の右の「調整」で、読み・アクセント・声・速さを<b>その文だけ</b>変えられます。文字を選ぶと「辞書に登録」が出ます。</div>
+    </div>
+    <div id="docView"></div>
+  </div>
+
+  <!-- スライド -->
+  <div class="tab" id="tabSlides">
+    <div class="card">
+      <h2>PowerPoint のノートをナレーションにする</h2>
+      <p class="muted" style="margin:0 0 8px">各スライドの「ノート」欄に原稿を書いた .pptx を選ぶと、スライドごとに読み上げます。読み込んだ原稿は「文章」タブで調整できます。</p>
+      <div class="btns">
+        <input type="file" id="pptxFile" accept=".pptx">
+        <button id="btnZip" class="pri">💾 スライドごとの WAV を ZIP で保存</button>
+      </div>
+      <div class="muted" id="slideInfo" style="margin-top:8px"></div>
+      <details style="margin-top:10px"><summary>PowerPoint への入れ方</summary>
+        <ol class="muted">
+          <li>ZIP を展開すると「slide01.wav」のようにスライド番号つきの WAV が入っています（番号とタイトルの対応は slides.txt）</li>
+          <li>PowerPoint で該当スライドを開き、「挿入」→「オーディオ」→「このコンピューター上のオーディオ」で WAV を選びます</li>
+          <li>「再生」タブで「開始: 自動」、「スライドショーを実行中にサウンドのアイコンを隠す」にチェックします</li>
+          <li>動画にする場合は「ファイル」→「エクスポート」→「ビデオの作成」→「記録されたタイミングとナレーションを使用する」</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+
+  <!-- 読み辞書 -->
+  <div class="tab" id="tabDict">
+    <div class="card">
+      <h2>読み辞書（社名・製品名・専門用語の読み方）</h2>
+      <p class="muted" style="margin:0 0 8px">読み間違える言葉を登録します。<b>アクセント</b>は「下がる直前の音」の番号です（例: ミ<b>ツ</b>ビシ…の「ツ」なら 2）。0 は平板（下がらない）。
+        「▶」で試し読みしてから「保存して反映」を押してください。ファイル: config\dictionary.csv（Excel でも編集できます）</p>
+      <div class="scroll"><table class="t" id="dictTable"><thead><tr><th style="width:22%">表記</th><th style="width:22%">読み（カタカナ）</th><th style="width:9%">アクセント</th><th style="width:12%">品詞</th><th style="width:8%">優先度</th><th>メモ</th><th style="width:76px"></th></tr></thead><tbody></tbody></table></div>
+      <div class="btns" style="margin-top:8px">
+        <button id="btnDictAdd">＋ 行を追加</button>
+        <button id="btnDictSave" class="pri">保存して反映</button>
+        <span class="muted">優先度: 大きいほど優先（初期値 8）。保存時に、登録どおりに読まれるか自動で確かめます</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 置換 -->
+  <div class="tab" id="tabRepl">
+    <div class="card">
+      <h2>置換ルール（読む前に文字を置き換える）</h2>
+      <p class="muted" style="margin:0 0 8px">記号や書き方を読みやすい形に変えます（例: ℃ → 度、10:30 → 10時30分）。上から順に適用します。「正規表現」は上級者向けです。ファイル: config\replace.csv</p>
+      <div class="scroll"><table class="t" id="replTable"><thead><tr><th style="width:30%">置換前</th><th style="width:25%">置換後</th><th style="width:12%">種類</th><th>メモ</th><th style="width:40px"></th></tr></thead><tbody></tbody></table></div>
+      <div class="btns" style="margin-top:8px">
+        <button id="btnReplAdd">＋ 行を追加</button>
+        <button id="btnReplSave" class="pri">保存して反映</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ヘルプ -->
+  <div class="tab" id="tabHelp">
+    <div class="card">
+      <h2>使い方</h2>
+      <ol>
+        <li>左の「声のプリセット」で声を選びます（例: やさしいお姉さん、かわいい、OL）</li>
+        <li>「文章」タブに文章を貼り付けて「読み込む」→「▶ 再生」（<kbd>Space</kbd> キーでも再生・一時停止）</li>
+        <li>読み間違いは、文の右の「調整」で直します
+          <ul>
+            <li><b>アクセント</b>: 音のマスをクリックすると「そこで下がる」に変わります（赤字の音の後で下がる）</li>
+            <li><b>区切り</b>: 句の間の「/」をクリックすると「、」（短い間）→ つなげる、と変わります。音と音の間をクリックすると句を分けます</li>
+            <li><b>高さ</b>: 句の下の ▲▼ で、その句だけ声を高く・低くできます</li>
+            <li><b>読み</b>: 読み記号を直接書き換えることもできます（カタカナ、' はアクセント、/ は句の区切り、、は間、_ は無声化、最後の ？ は疑問の上げ調子）</li>
+          </ul></li>
+        <li>何度も出てくる言葉は「読み辞書」に登録すると、すべての文で正しく読みます</li>
+        <li>気に入った声と微調整は「今の設定を保存」でマイプリセットになります</li>
+        <li>「💾 WAVで保存」で音声ファイルにできます。スライドは「スライド」タブで ZIP にまとめて保存できます</li>
+      </ol>
+      <p class="muted">この画面はこの PC の中だけで動いています（インターネット不要・外部送信なし）。作業内容はブラウザに自動保存され、「📁 作業を保存」でファイルにもできます。</p>
+    </div>
+    <div class="card">
+      <h2>声の利用規約・クレジット</h2>
+      <p class="muted" style="margin:0 0 8px">音声は VOICEVOX で作成します。音声を使うときは <b>クレジット表記</b> が必要です（例:「VOICEVOX:春日部つむぎ」）。
+        「企業利用: 要確認」の声は、企業が関わる利用の前に権利者への確認が必要なため、初期設定では選べません。各キャラクターの詳しい規約（禁止事項など）は規約URLで確認してください。</p>
+      <div class="scroll"><table class="t" id="termsTable"><thead><tr><th>話者</th><th>クレジット</th><th>企業利用</th><th>条件</th><th>規約</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<button id="selAdd" class="pri sm">＋ 辞書に登録</button>
+<div id="toast"></div>
+
+<dialog id="findDlg">
+  <div class="btns" style="margin-bottom:8px"><b class="grow">声を探す</b>
+    <select id="findSort" style="width:auto"><option value="hz">声の高さ順</option><option value="ms">話す速さ順</option><option value="name">名前順</option></select>
+    <label class="muted"><input type="checkbox" id="findAll"> 選べない声も表示</label>
+    <button id="findClose">閉じる</button></div>
+  <div class="muted" style="margin-bottom:6px">高さ・速さは同じ文を読ませた実測値です（目安）。▶で試聴し、「選ぶ」で使います。</div>
+  <div class="scroll"><table class="t" id="findTable"><thead><tr><th></th><th>話者</th><th>スタイル</th><th>声の高さ(Hz)</th><th>1音の長さ(ms)</th><th>特徴</th><th>企業利用</th><th></th></tr></thead><tbody></tbody></table></div>
+</dialog>
+
+<script>
+"use strict";
+/* =====================================================================
+   基本
+   ===================================================================== */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+function h(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === "class") e.className = v;
+    else if (k === "style") e.style.cssText = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k === "html") e.innerHTML = v;
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false) e.append(c.nodeType ? c : String(c));
+  return e;
+}
+let toastTimer = null;
+function toast(msg, kind = "") {
+  const t = $("#toast");
+  t.textContent = msg; t.className = kind; t.style.display = "block";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (t.style.display = "none"), kind === "ng" ? 9000 : 3500);
+}
+async function api(path, body, raw = false) {
+  const opt = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+  const r = await fetch(path, opt);
+  if (raw) {
+    if (!r.ok || (r.headers.get("Content-Type") || "").startsWith("application/json")) {
+      let m = "エラーが発生しました"; try { m = (await r.json()).message || m; } catch (e) {}
+      throw new Error(m);
+    }
+    return r;
+  }
+  const j = await r.json();
+  return j;
+}
+const uid = () => Math.random().toString(36).slice(2, 10);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+
+/* =====================================================================
+   状態
+   ===================================================================== */
+let S = null;               // サーバーの状態
+let styleIdx = new Map();   // style_id -> {sp, st}
+const voice = { style_id: null, params: null, preset: "" };   // 全体の声
+let doc = { name: "読み上げ", blocks: [] };                   // 文書（ブロック = 段落のまとまり／スライド）
+let openEditor = null;      // 開いている調整欄の文 id
+const PARAM_UI = [
+  ["speed", "話速", 0.01, v => v.toFixed(2)],
+  ["pitch", "音高", 0.01, v => (v >= 0 ? "+" : "") + v.toFixed(2)],
+  ["intonation", "抑揚", 0.01, v => v.toFixed(2)],
+  ["volume", "音量", 0.01, v => v.toFixed(2)],
+  ["pause", "読点の間", 0.05, v => "×" + v.toFixed(2)],
+  ["gap", "文の間", 0.05, v => v.toFixed(2) + "秒"],
+  ["pre", "文頭の無音", 0.05, v => v.toFixed(2)],
+  ["post", "文末の無音", 0.05, v => v.toFixed(2)],
+];
+
+/* =====================================================================
+   起動・状態の取得
+   ===================================================================== */
+async function refreshState(first = false) {
+  try {
+    S = await api("/api/state");
+  } catch (e) {
+    $("#status").textContent = "接続できません（黒い画面が閉じていませんか）"; $("#status").className = "error";
+    setTimeout(refreshState, 3000);
+    return;
+  }
+  $("#ver").textContent = "v" + S.version;
+  const st = $("#status");
+  if (S.engine.status === "ready") {
+    st.textContent = `準備OK（声 ${S.voices.reduce((a, s) => a + s.styles.length, 0)}種類）`; st.className = "ready";
+    if (!first) setTimeout(render, 0);
+  } else if (S.engine.status === "loading") {
+    st.textContent = "音声合成を準備中…"; st.className = "loading";
+    setTimeout(refreshState, 1000);
+  } else {
+    st.textContent = "音声合成エラー"; st.className = "error";
+    toast(S.engine.error, "ng");
+  }
+  styleIdx = new Map();
+  for (const sp of S.voices) for (const s of sp.styles) styleIdx.set(s.id, { sp, st: s });
+  if (S.engine.dict_errors && S.engine.dict_errors.length)
+    toast("読み辞書に登録できない語があります:\n" + S.engine.dict_errors.map(x => x.join(": ")).join("\n"), "ng");
+  if (first || S.engine.status === "ready") {
+    buildVoiceUI();
+    buildDictTable(S.dictionary); buildReplTable(S.replace); buildTerms();
+  }
+}
+
+function usableStyle(id) { const v = styleIdx.get(+id); return v && v.sp.usable; }
+function styleLabel(id) { const v = styleIdx.get(+id); return v ? `${v.sp.name}（${v.st.name}）` : `声${id}`; }
+
+/* =====================================================================
+   声の設定 UI
+   ===================================================================== */
+function allPresets() {
+  return [...S.presets.map(p => ({ ...p, mine: false })), ...S.my_presets.map(p => ({ ...p, mine: true }))];
+}
+function buildVoiceUI() {
+  // プリセット
+  const ps = $("#presetSel"); ps.innerHTML = "";
+  const g1 = h("optgroup", { label: "標準" }), g2 = h("optgroup", { label: "マイプリセット" });
+  allPresets().forEach((p, i) => {
+    const ok = usableStyle(p.style_id);
+    (p.mine ? g2 : g1).append(h("option", { value: i, disabled: !ok }, p.name + (ok ? "" : "（使えない声）")));
+  });
+  ps.append(g1); if (S.my_presets.length) ps.append(g2);
+  ps.append(h("option", { value: "custom" }, "（手動で調整中）"));
+  // 話者
+  const sp = $("#spkSel"); sp.innerHTML = "";
+  S.voices.forEach((v, i) => sp.append(h("option", { value: i, disabled: !v.usable }, v.name + (v.usable ? "" : "（企業利用は要確認）"))));
+  // スライダー
+  const sl = $("#sliders"); sl.innerHTML = "";
+  for (const [k, label, step, fmt] of PARAM_UI) {
+    const [lo, hi] = S.param_ranges[k];
+    const inp = h("input", { type: "range", min: lo, max: hi, step, id: "p_" + k });
+    const out = h("output", { id: "o_" + k });
+    inp.addEventListener("input", () => { voice.params[k] = +inp.value; out.textContent = fmt(+inp.value); markCustom(); persist(); });
+    inp.addEventListener("dblclick", () => { const pr = currentPreset(); voice.params[k] = pr ? pr.params[k] : S.default_params[k]; syncVoiceUI(); persist(); });
+    sl.append(h("label", { class: "row", title: "ダブルクリックで元に戻す" }, h("span", { class: "k" }, label), inp, out));
+  }
+  // 初期の声（声の一覧が届いてから決める）
+  if (S.engine.status === "ready" && (voice.style_id === null || !usableStyle(voice.style_id))) {
+    const p = allPresets().find(p => usableStyle(p.style_id));
+    if (p) applyPreset(p, false);
+    else { voice.style_id = S.voices.find(v => v.usable)?.styles[0]?.id ?? null; voice.params = { ...S.default_params }; }
+  }
+  if (!voice.params) voice.params = { ...S.default_params };
+  syncVoiceUI();
+}
+function currentPreset() { return allPresets().find(p => p.name === voice.preset) || null; }
+function markCustom() { const pr = currentPreset(); if (!pr || JSON.stringify(pr.params) !== JSON.stringify(voice.params) || pr.style_id !== voice.style_id) $("#presetSel").value = "custom"; }
+function applyPreset(p, toastIt = true) {
+  voice.style_id = p.style_id; voice.params = { ...S.default_params, ...p.params }; voice.preset = p.name;
+  if (toastIt) toast(`「${p.name}」にしました`);
+}
+function syncVoiceUI() {
+  if (!S || !S.voices.length) return;
+  const pi = allPresets().findIndex(p => p.name === voice.preset && p.style_id === voice.style_id && JSON.stringify({ ...S.default_params, ...p.params }) === JSON.stringify(voice.params));
+  $("#presetSel").value = pi >= 0 ? pi : "custom";
+  const pr = currentPreset();
+  $("#presetNote").textContent = pr && pi >= 0 ? (pr.note || "") : "";
+  const v = styleIdx.get(voice.style_id);
+  if (v) {
+    $("#spkSel").value = S.voices.indexOf(v.sp);
+    fillStyles(v.sp);
+    $("#styleSel").value = v.st.id;
+    $("#voiceInfo").innerHTML = "";
+    $("#voiceInfo").append(
+      h("div", {}, v.st.desc ? `特徴: ${v.st.desc}` : ""),
+      h("div", {}, v.st.hz ? `高さ ${Math.round(v.st.hz)}Hz・1音 ${v.st.mora_ms}ms（実測の目安）` : ""),
+      h("div", {}, `クレジット: ${v.sp.credit}`));
+  }
+  for (const [k, , , fmt] of PARAM_UI) {
+    const inp = $("#p_" + k); if (!inp) continue;
+    inp.value = voice.params[k]; $("#o_" + k).textContent = fmt(+voice.params[k]);
+  }
+  updateCredits();
+}
+function fillStyles(sp) {
+  const ss = $("#styleSel"); ss.innerHTML = "";
+  sp.styles.forEach(s => ss.append(h("option", { value: s.id }, s.name + (s.desc ? `（${s.desc}）` : ""))));
+}
+$("#presetSel").addEventListener("change", e => {
+  if (e.target.value === "custom") return;
+  applyPreset(allPresets()[+e.target.value]); syncVoiceUI(); persist();
+});
+$("#spkSel").addEventListener("change", e => {
+  const sp = S.voices[+e.target.value]; voice.style_id = sp.styles[0].id; markCustom(); syncVoiceUI(); markCustom(); persist();
+});
+$("#styleSel").addEventListener("change", e => { voice.style_id = +e.target.value; syncVoiceUI(); markCustom(); persist(); });
+$("#btnResetParams").addEventListener("click", () => {
+  const pr = currentPreset(); voice.params = { ...S.default_params, ...(pr ? pr.params : {}) }; syncVoiceUI(); persist();
+});
+$("#btnTry").addEventListener("click", () => previewVoice(voice.style_id, voice.params));
+$("#btnSavePreset").addEventListener("click", async () => {
+  const name = prompt("プリセットの名前（例: 朝礼用やさしい声）", voice.preset && !S.presets.some(p => p.name === voice.preset) ? voice.preset : "");
+  if (!name) return;
+  const note = `${styleLabel(voice.style_id)}`;
+  const list = S.my_presets.filter(p => p.name !== name.trim());
+  list.push({ name: name.trim(), style_id: voice.style_id, params: voice.params, note });
+  const r = await api("/api/presets", { presets: list });
+  if (!r.ok) return toast(r.message, "ng");
+  S.my_presets = r.my_presets; voice.preset = name.trim(); buildVoiceUI(); toast(r.message, "ok"); persist();
+});
+$("#btnDelPreset").addEventListener("click", async () => {
+  const pr = currentPreset();
+  if (!pr || !pr.mine) return toast("削除できるのはマイプリセットだけです。");
+  if (!confirm(`「${pr.name}」を削除しますか？`)) return;
+  const r = await api("/api/presets", { presets: S.my_presets.filter(p => p.name !== pr.name) });
+  S.my_presets = r.my_presets; voice.preset = ""; buildVoiceUI(); toast(r.message, "ok");
+});
+
+/* 声を探す */
+$("#btnFind").addEventListener("click", () => { buildFind(); $("#findDlg").showModal(); });
+$("#findClose").addEventListener("click", () => $("#findDlg").close());
+$("#findSort").addEventListener("change", buildFind);
+$("#findAll").addEventListener("change", buildFind);
+function buildFind() {
+  const rows = [];
+  for (const sp of S.voices) for (const st of sp.styles) if (sp.usable || $("#findAll").checked) rows.push({ sp, st });
+  const k = $("#findSort").value;
+  rows.sort((a, b) => k === "hz" ? (b.st.hz ?? 0) - (a.st.hz ?? 0) : k === "ms" ? (a.st.mora_ms ?? 0) - (b.st.mora_ms ?? 0) : (a.sp.name + a.st.name).localeCompare(b.sp.name + b.st.name, "ja"));
+  const tb = $("#findTable tbody"); tb.innerHTML = "";
+  for (const { sp, st } of rows) {
+    tb.append(h("tr", { class: sp.usable ? "" : "dis" },
+      h("td", {}, h("button", { class: "sm", onclick: () => previewVoice(st.id, { ...S.default_params }) }, "▶")),
+      h("td", {}, sp.name), h("td", {}, st.name),
+      h("td", {}, st.hz == null ? "" : (st.hz < 20 ? "ささやき" : Math.round(st.hz))), h("td", {}, st.mora_ms ?? ""),
+      h("td", {}, st.desc || ""),
+      h("td", {}, h("span", { class: "pill " + (sp.corporate === "可" ? "ok" : "ng") }, sp.corporate)),
+      h("td", {}, h("button", { class: "sm", disabled: !sp.usable, onclick: () => { voice.style_id = st.id; syncVoiceUI(); markCustom(); persist(); $("#findDlg").close(); toast(`${sp.name}（${st.name}）にしました`); } }, "選ぶ"))));
+  }
+}
+
+/* =====================================================================
+   音声の取得（キャッシュつき）
+   ===================================================================== */
+const cache = new Map();   // key -> Promise<{url, kana, sec}>
+function effStyle(s) { return s.style != null && usableStyle(s.style) ? s.style : voice.style_id; }
+function effParams(s) { return { ...voice.params, ...(s.params || {}) }; }
+function synthReq(s) {
+  return { style_id: effStyle(s), text: s.text, kana: s.kana || "", params: effParams(s), offsets: s.kana ? (s.offsets || []) : [] };
+}
+function fetchAudio(req) {
+  const key = JSON.stringify(req);
+  if (cache.has(key)) return cache.get(key);
+  const p = (async () => {
+    const r = await api("/api/synth", req, true);
+    const blob = await r.blob();
+    return { url: URL.createObjectURL(blob), kana: decodeURIComponent(r.headers.get("X-Kana") || ""), sec: +(r.headers.get("X-Sec") || 0) };
+  })();
+  p.catch(() => cache.delete(key));
+  cache.set(key, p);
+  if (cache.size > 400) {           // 古いものから捨てる
+    const [k0, p0] = cache.entries().next().value; cache.delete(k0); p0.then(x => URL.revokeObjectURL(x.url)).catch(() => {});
+  }
+  return p;
+}
+function clearCache() { for (const p of cache.values()) p.then(x => URL.revokeObjectURL(x.url)).catch(() => {}); cache.clear(); }
+let previewAudio = null;
+async function previewVoice(styleId, params) {
+  try {
+    stopAll();
+    const text = ($("#srcText").value.trim().split(/[。！？\n]/)[0] || S.settings.sample_text).slice(0, 80);
+    const a = await fetchAudio({ style_id: styleId, text: text.length > 3 ? text : S.settings.sample_text, kana: "", params, offsets: [] });
+    previewAudio = new Audio(a.url); previewAudio.play();
+  } catch (e) { toast(e.message, "ng"); }
+}
+
+/* =====================================================================
+   文書（文の一覧）
+   ===================================================================== */
+async function splitText(text) {
+  const r = await api("/api/split", { text });
+  if (!r.ok) throw new Error(r.message);
+  return r.sentences.map(x => ({ id: uid(), text: x.text, para_end: x.para_end, kana: null, auto: "", style: null, params: null, offsets: [], gap: null }));
+}
+function textToBlocks(sents) {
+  return [{ id: uid(), title: "", sentences: sents }];
+}
+$("#btnLoad").addEventListener("click", async () => {
+  const t = $("#srcText").value;
+  if (!t.trim()) return toast("文章を貼り付けてください。");
+  if (doc.blocks.some(b => b.sentences.some(s => s.kana || s.style != null || s.params)) &&
+      !confirm("調整した内容は消えます。読み込み直しますか？（残すときは「後ろに追加」）")) return;
+  try {
+    stopAll();
+    doc = { name: (t.trim().split("\n")[0] || "読み上げ").slice(0, 30), mode: "text", blocks: textToBlocks(await splitText(t)) };
+    render(); persist();
+    toast(`${countSent()}文に分けました。「▶ 再生」で読み上げます。`, "ok");
+  } catch (e) { toast(e.message, "ng"); }
+});
+$("#btnAppend").addEventListener("click", async () => {
+  const t = $("#srcText").value; if (!t.trim()) return;
+  try {
+    const s = await splitText(t);
+    if (!doc.blocks.length) doc.blocks.push({ id: uid(), title: "", sentences: [] });
+    doc.blocks[doc.blocks.length - 1].sentences.push(...s); render(); persist(); toast(`${s.length}文を追加しました。`, "ok");
+  } catch (e) { toast(e.message, "ng"); }
+});
+$("#btnSample").addEventListener("click", () => {
+  $("#srcText").value = "おはようございます。本日の作業内容をご説明します。\n遠心圧縮機の吐出圧力は10.5MPa、回転数は12000rpmです。\n\n作業の前に、保護具を確認してください。焦らなくて大丈夫です。一つずつ、落ち着いて進めましょう。\n今日も一日、安全第一でお願いします。";
+});
+const countSent = () => doc.blocks.reduce((a, b) => a + b.sentences.length, 0);
+function findSent(id) {
+  for (let bi = 0; bi < doc.blocks.length; bi++) {
+    const si = doc.blocks[bi].sentences.findIndex(s => s.id === id);
+    if (si >= 0) return { bi, si, b: doc.blocks[bi], s: doc.blocks[bi].sentences[si] };
+  }
+  return null;
+}
+
+function render() {
+  const v = $("#docView"); v.innerHTML = "";
+  if (!doc.blocks.length) { v.append(h("div", { class: "card muted" }, "まだ文章がありません。上に貼り付けて「読み込む」を押してください。")); updateCredits(); return; }
+  let n = 0;
+  doc.blocks.forEach((b, bi) => {
+    const box = h("div", { class: "block", "data-b": b.id });
+    if (doc.mode === "slides" || doc.blocks.length > 1) {
+      box.append(h("div", { class: "bh" },
+        h("b", {}, b.title || `ブロック ${bi + 1}`),
+        h("span", { class: "muted" }, `${b.sentences.length}文`),
+        h("button", { class: "sm", onclick: () => playFrom(bi, 0, true) }, "▶ ここだけ再生"),
+        h("button", { class: "sm", onclick: () => exportBlock(bi) }, "💾 WAV")));
+    }
+    if (!b.sentences.length) box.append(h("div", { class: "sent" }, h("span"), h("span", { class: "muted" }, "（ノートがありません）"), h("span")));
+    b.sentences.forEach((s, si) => { n++; box.append(sentRow(s, bi, si, n)); if (openEditor === s.id) box.append(editorPanel(s)); });
+    v.append(box);
+  });
+  updateCredits(); markPlaying();
+}
+function sentRow(s, bi, si, n) {
+  const tags = [];
+  if (s.style != null) tags.push(h("span", { class: "tag" }, styleLabel(s.style)));
+  if (s.params) tags.push(h("span", { class: "tag" }, "個別調整"));
+  if (s.kana) tags.push(h("span", { class: "tag" }, "読み修正"));
+  if (s.para_end && si < doc.blocks[bi].sentences.length - 1) tags.push(h("span", { class: "tag para" }, "段落"));
+  const kana = s.kana || s.auto || "";
+  return h("div", { class: "sent", id: "s_" + s.id, "data-id": s.id },
+    h("div", { class: "no" }, n),
+    h("div", { class: "tx", title: "クリックでこの文から再生", onclick: e => { if (!window.getSelection().toString()) playFrom(bi, si); } },
+      s.text, h("span", { class: "kana" + (s.kana ? " edited" : "") }, kana ? kanaDisplay(kana) : "")),
+    h("div", { class: "tags" }, ...tags,
+      h("button", { class: "sm", title: "この文だけ再生", onclick: () => playOne(bi, si) }, "▶"),
+      h("button", { class: "sm" + (openEditor === s.id ? " pri" : ""), onclick: () => toggleEditor(s.id) }, "調整")));
+}
+function kanaDisplay(k) { return k.replace(/'/g, "↘").replace(/_/g, ""); }
+
+/* =====================================================================
+   読み記号（AquesTalk 風）の解析と組み立て
+   ===================================================================== */
+const SMALL = "ャュョァィゥェォヮ";
+function hira2kata(s) { return s.replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60)); }
+function parseKana(k) {
+  k = hira2kata(k || "").replace(/[\s。]/g, "").replace(/\?/g, "？").replace(/,/g, "、");
+  const out = { phrases: [], question: false };
+  let cur = { moras: [], accent: 0 }, dv = false;
+  const close = sep => { if (cur.moras.length) { cur.sep = sep; out.phrases.push(cur); } cur = { moras: [], accent: 0 }; };
+  for (const ch of k) {
+    if (ch === "/" || ch === "、") close(ch);
+    else if (ch === "'") cur.accent = cur.moras.length;
+    else if (ch === "_") dv = true;
+    else if (ch === "？") out.question = true;
+    else if (SMALL.includes(ch) && cur.moras.length) cur.moras[cur.moras.length - 1].t += ch;
+    else { cur.moras.push({ t: ch, dv }); dv = false; }
+  }
+  close("");
+  for (const p of out.phrases) if (!p.accent) p.accent = p.moras.length;   // 平板（最後まで下がらない）
+  if (out.phrases.length) out.phrases[out.phrases.length - 1].sep = "";
+  return out;
+}
+function buildKana(pk) {
+  let s = "";
+  pk.phrases.forEach((p, i) => {
+    p.moras.forEach((m, j) => { s += (m.dv ? "_" : "") + m.t + (j + 1 === p.accent ? "'" : ""); });
+    if (i < pk.phrases.length - 1) s += p.sep || "/";
+  });
+  return s + (pk.question ? "？" : "");
+}
+function isHigh(p, j) {   // 東京式アクセントの高低（表示用）
+  const a = p.accent, n = p.moras.length;
+  if (a === 1) return j === 0;
+  if (a >= n) return j > 0 || n === 1;
+  return j > 0 && j < a;
+}
+
+/* =====================================================================
+   文の調整欄
+   ===================================================================== */
+async function toggleEditor(id) {
+  openEditor = openEditor === id ? null : id;
+  const f = findSent(id);
+  if (openEditor && f && !f.s.kana && !f.s.auto) {
+    try { const a = await fetchAudio(synthReq(f.s)); f.s.auto = a.kana; } catch (e) { toast(e.message, "ng"); }
+  }
+  render();
+  if (openEditor) $("#s_" + id)?.scrollIntoView({ block: "nearest" });
+}
+function setKana(s, k, keepOffsets = false) {
+  const before = parseKana(s.kana || s.auto).phrases.length;
+  s.kana = k;
+  const after = parseKana(k).phrases.length;
+  if (!keepOffsets || before !== after) s.offsets = (s.offsets || []).slice(0, after);
+  persist(); render();
+}
+function editorPanel(s) {
+  const kana = s.kana || s.auto || "";
+  const pk = parseKana(kana);
+  const wrap = h("div", { class: "editor" });
+  // アクセント表示
+  const acc = h("div", { style: "overflow-x:auto;white-space:nowrap;padding-bottom:4px" });
+  pk.phrases.forEach((p, i) => {
+    const ms = h("div", { class: "ms" });
+    p.moras.forEach((m, j) => {
+      if (j > 0) ms.append(h("div", { class: "split", title: "ここで句を分ける", onclick: () => {
+        const np = { moras: p.moras.slice(j), accent: Math.max(1, p.accent - j), sep: p.sep };
+        p.moras = p.moras.slice(0, j); p.accent = Math.min(Math.max(1, p.accent), j); p.sep = "/";
+        if (np.accent > np.moras.length) np.accent = np.moras.length;
+        pk.phrases.splice(i + 1, 0, np); (s.offsets || []).splice(i + 1, 0, 0); setKana(s, buildKana(pk), true);
+      } }));
+      const hi = isHigh(p, j);
+      ms.append(h("div", { class: "mora" + (hi ? " hi" : "") + (m.dv ? " dv" : "") + (j + 1 === p.accent && p.accent < p.moras.length ? " acc" : ""),
+        title: "クリック: ここで下がる（もう一度で平板）／右クリック: 無声化の切替",
+        onclick: () => { p.accent = (p.accent === j + 1 && j + 1 < p.moras.length) ? p.moras.length : j + 1; setKana(s, buildKana(pk), true); },
+        oncontextmenu: e => { e.preventDefault(); m.dv = !m.dv; setKana(s, buildKana(pk), true); } },
+        h("div", { class: "bar", style: `height:${hi ? 22 : 9}px` }), h("div", { class: "t" }, m.t)));
+    });
+    const off = +(s.offsets?.[i] || 0);
+    const setOff = d => { s.offsets = s.offsets || []; while (s.offsets.length < pk.phrases.length) s.offsets.push(0); s.offsets[i] = Math.round(clamp(off + d, -0.5, 0.5) * 100) / 100; if (!s.kana) s.kana = kana; persist(); render(); };
+    acc.append(h("div", { class: "phr" }, ms,
+      h("div", { class: "ctl" }, h("button", { title: "この句を低く", onclick: () => setOff(-0.05) }, "▼"),
+        h("span", { style: "width:34px;text-align:center" }, off ? (off > 0 ? "+" : "") + off.toFixed(2) : "±0"),
+        h("button", { title: "この句を高く", onclick: () => setOff(0.05) }, "▲"))));
+    if (i < pk.phrases.length - 1) acc.append(h("div", { class: "sep", title: "クリック: / （つなげて読む）→ 、（間を入れる）→ 句をつなげる",
+      onclick: () => {
+        if (p.sep === "/") p.sep = "、";
+        else { const nx = pk.phrases[i + 1]; p.moras.push(...nx.moras); p.sep = nx.sep; pk.phrases.splice(i + 1, 1); (s.offsets || []).splice(i + 1, 1); }
+        setKana(s, buildKana(pk), true);
+      } }, p.sep === "、" ? "、" : "/"));
+  });
+  if (!pk.phrases.length) acc.append(h("span", { class: "muted" }, "（読む文字がありません。記号だけの文は無音になります）"));
+  wrap.append(h("div", { class: "muted", style: "margin-bottom:4px" }, "アクセント（濃い棒＝高い音。音をクリックすると、その音の後で下がります）"), acc);
+  // 読み記号
+  const kin = h("input", { type: "text", value: kana, style: "flex:1;min-width:240px;font-family:monospace" });
+  const qchk = h("input", { type: "checkbox", checked: pk.question });
+  qchk.addEventListener("change", () => { pk.question = qchk.checked; setKana(s, buildKana(pk), true); });
+  wrap.append(h("div", { class: "btns", style: "margin-top:8px" }, h("span", { class: "muted" }, "読み記号"), kin,
+    h("button", { onclick: () => { setKana(s, kin.value.trim()); } }, "反映"),
+    h("label", { class: "muted" }, qchk, " 疑問（語尾を上げる）"),
+    h("button", { onclick: () => { s.kana = null; s.offsets = []; s.auto = ""; persist(); toggleEditor(s.id).then(() => toggleEditor(s.id)); } }, "自動の読みに戻す")));
+  // 文章（読みの元）
+  const tin = h("input", { type: "text", value: s.text, style: "flex:1;min-width:240px" });
+  wrap.append(h("div", { class: "btns", style: "margin-top:6px" }, h("span", { class: "muted" }, "文章　　"), tin,
+    h("button", { onclick: () => {
+      if (tin.value === s.text) return;
+      if (s.kana && !confirm("文章を変えると、修正した読みは自動の読みに戻ります。よろしいですか？")) return;
+      s.text = tin.value; s.kana = null; s.auto = ""; s.offsets = []; persist(); toggleEditor(s.id).then(() => toggleEditor(s.id));
+    } }, "変更")));
+  // 声・パラメータ（この文だけ）
+  const vs = h("select", { style: "width:auto;max-width:260px" }, h("option", { value: "" }, "（全体の声）"));
+  for (const sp of S.voices) if (sp.usable) { const g = h("optgroup", { label: sp.name }); sp.styles.forEach(st => g.append(h("option", { value: st.id }, `${sp.name}（${st.name}）`))); vs.append(g); }
+  vs.value = s.style ?? "";
+  vs.addEventListener("change", () => { s.style = vs.value === "" ? null : +vs.value; persist(); render(); });
+  const grid = h("div", { class: "grid2", style: "margin-top:6px" });
+  for (const [k, label, step, fmt] of PARAM_UI) {
+    if (k === "pre" || k === "post") continue;
+    const own = s.params && k in s.params;
+    const val = own ? s.params[k] : voice.params[k];
+    const [lo, hi] = S.param_ranges[k];
+    const chk = h("input", { type: "checkbox", checked: own, title: "チェックで、この文だけ変える" });
+    const inp = h("input", { type: "range", min: lo, max: hi, step, value: val, disabled: !own });
+    const out = h("output", {}, fmt(+val));
+    chk.addEventListener("change", () => {
+      s.params = { ...(s.params || {}) };
+      if (chk.checked) s.params[k] = +inp.value; else delete s.params[k];
+      if (!Object.keys(s.params).length) s.params = null;
+      persist(); render();
+    });
+    inp.addEventListener("input", () => { out.textContent = fmt(+inp.value); });
+    inp.addEventListener("change", () => { s.params = { ...(s.params || {}), [k]: +inp.value }; persist(); });
+    grid.append(h("label", { class: "row" }, chk, h("span", { class: "k" }, label), inp, out));
+  }
+  wrap.append(h("div", { class: "btns", style: "margin-top:8px" }, h("span", { class: "muted" }, "この文の声"), vs,
+    h("button", { class: "pri", onclick: () => { const f = findSent(s.id); playOne(f.bi, f.si); } }, "▶ この文を再生"),
+    h("button", { onclick: () => { s.style = null; s.params = null; persist(); render(); } }, "声・調整を全体に戻す")), grid);
+  return wrap;
+}
+
+/* =====================================================================
+   再生
+   ===================================================================== */
+const P = { on: false, paused: false, audio: null, cur: null, token: 0 };
+function order(fromB, fromS, onlyBlock) {
+  const out = [];
+  doc.blocks.forEach((b, bi) => b.sentences.forEach((s, si) => {
+    if (onlyBlock && bi !== fromB) return;
+    if (bi > fromB || (bi === fromB && si >= fromS)) out.push({ bi, si, s, b });
+  }));
+  return out;
+}
+function gapAfter(item, next) {
+  const p = effParams(item.s);
+  let g = item.s.gap != null ? item.s.gap : p.gap;
+  if (!next) return 0;
+  if (next.bi !== item.bi) g += 1.0;                 // ブロック（スライド）の切り替え
+  else if (item.s.para_end) g += Math.max(0.3, p.gap * 0.8);   // 段落の終わり
+  return g;
+}
+async function playList(list, loop = false) {
+  stopAll();
+  if (!list.length) return toast("読み上げる文がありません。");
+  if (S.engine.status !== "ready") return toast("音声合成の準備中です。少し待ってください。");
+  const token = ++P.token;
+  P.on = true; P.paused = false; updatePlayBtn();
+  do {
+    for (let i = 0; i < list.length; i++) {
+      if (token !== P.token) return;
+      const it = list[i];
+      const curReq = fetchAudio(synthReq(it.s));   // 今の文を先に頼み、そのあと次の2文を先読み
+      for (let j = 1; j <= 2 && i + j < list.length; j++) fetchAudio(synthReq(list[i + j].s)).catch(() => {});
+      P.cur = it.s.id; markPlaying();
+      $("#nowText").textContent = `${i + 1}/${list.length}　${it.s.text}`;
+      let a;
+      try { a = await curReq; }
+      catch (e) { toast(`${i + 1}文目: ${e.message}`, "ng"); continue; }
+      if (token !== P.token) return;
+      if (!it.s.kana && it.s.auto !== a.kana) { it.s.auto = a.kana; const k = $("#s_" + it.s.id + " .kana"); if (k) k.textContent = kanaDisplay(a.kana); }
+      await playUrl(a.url, token);
+      const g = gapAfter(it, list[i + 1]);
+      const end = Date.now() + g * 1000;
+      while (Date.now() < end || P.paused) { if (token !== P.token) return; await sleep(30); }
+    }
+  } while (loop && $("#chkLoop").checked && token === P.token);
+  if (token === P.token) { P.on = false; P.cur = null; markPlaying(); updatePlayBtn(); $("#nowText").textContent = "読み上げが終わりました。"; persist(); }
+}
+function playUrl(url, token) {
+  return new Promise(res => {
+    const au = new Audio(url); P.audio = au;
+    const done = () => { au.onended = au.onerror = null; res(); };
+    au.onended = done; au.onerror = done;
+    au.play().catch(done);
+    const chk = setInterval(() => { if (token !== P.token) { au.pause(); clearInterval(chk); done(); } else if (au.ended) clearInterval(chk); }, 100);
+  });
+}
+function playFrom(bi, si, onlyBlock = false) { playList(order(bi, si, onlyBlock), true); }
+function playOne(bi, si) { playList([{ bi, si, s: doc.blocks[bi].sentences[si], b: doc.blocks[bi] }]); }
+function stopAll() {
+  P.token++; P.on = false; P.paused = false; P.cur = null;
+  if (P.audio) P.audio.pause();
+  if (previewAudio) previewAudio.pause();
+  markPlaying(); updatePlayBtn();
+}
+function pauseToggle() {
+  if (!P.on) { const f = P.cur ? findSent(P.cur) : null; return playFrom(f ? f.bi : 0, f ? f.si : 0); }
+  P.paused = !P.paused;
+  if (P.audio) P.paused ? P.audio.pause() : P.audio.play();
+  updatePlayBtn();
+}
+function updatePlayBtn() { $("#btnPlay").textContent = P.on && !P.paused ? "⏸ 一時停止" : "▶ 再生"; }
+function markPlaying() {
+  $$(".sent.playing").forEach(e => e.classList.remove("playing"));
+  if (P.cur) { const e = $("#s_" + P.cur); if (e) { e.classList.add("playing"); const r = e.getBoundingClientRect(); if (r.top < 120 || r.bottom > innerHeight) e.scrollIntoView({ block: "center", behavior: "smooth" }); } }
+}
+$("#btnPlay").addEventListener("click", pauseToggle);
+$("#btnStop").addEventListener("click", () => { stopAll(); $("#nowText").textContent = "停止しました。"; });
+document.addEventListener("keydown", e => {
+  if (e.code !== "Space" || /INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)) return;
+  e.preventDefault(); pauseToggle();
+});
+
+/* =====================================================================
+   保存（WAV・ZIP・作業ファイル）
+   ===================================================================== */
+function blockItems(b, bi) {
+  const items = b.sentences.map((s, si) => {
+    const nx = si + 1 < b.sentences.length ? { bi, s: b.sentences[si + 1] } : null;
+    return { ...synthReq(s), gap: gapAfter({ bi, s }, nx) };
+  });
+  return items;
+}
+function stamp() { const d = new Date(), z = n => String(n).padStart(2, "0"); return `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}`; }
+async function download(path, body, prefix, ext) {
+  // ファイル名は英数字だけ（ブラウザによっては日本語名が「download」になり拡張子も消えるため）
+  const name = `${prefix}_${stamp()}.${ext}`;
+  const r = await api(path, { ...body, file: name.replace(/\.[^.]+$/, "") }, true);
+  const blob = await r.blob();
+  const a = h("a", { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+async function busy(btn, fn) {
+  const t = btn.textContent; btn.disabled = true; btn.textContent = "作成中…";
+  try { await fn(); } catch (e) { toast(e.message, "ng"); } finally { btn.disabled = false; btn.textContent = t; }
+}
+$("#btnExport").addEventListener("click", e => busy(e.target, async () => {
+  if (!countSent()) throw new Error("読み上げる文がありません。");
+  const items = [];
+  doc.blocks.forEach((b, bi) => { const it = blockItems(b, bi); if (it.length && bi < doc.blocks.length - 1) it[it.length - 1].gap = 1.0; items.push(...it); });
+  await download("/api/export", { items }, "yomiage", "wav");
+  toast("WAV を保存しました。使うときはクレジットを表記してください:\n" + creditList().join("\n"), "ok");
+}));
+async function exportBlock(bi) {
+  const b = doc.blocks[bi];
+  try { await download("/api/export", { items: blockItems(b, bi) }, doc.mode === "slides" ? `slide${String(bi + 1).padStart(2, "0")}` : `block${bi + 1}`, "wav"); }
+  catch (e) { toast(e.message, "ng"); }
+}
+$("#btnZip").addEventListener("click", e => busy(e.target, async () => {
+  if (!countSent()) throw new Error("先に .pptx を読み込んでください。");
+  const blocks = doc.blocks.map((b, bi) => ({ name: b.title || `スライド${bi + 1}`, items: blockItems(b, bi) }));
+  await download("/api/export_zip", { blocks }, "slides", "zip");
+  toast("ZIP を保存しました（slide01.wav…、スライド対応表 slides.txt、クレジット credits.txt 入り）。", "ok");
+}));
+$("#btnSaveProj").addEventListener("click", () => {
+  const data = JSON.stringify({ app: "voice_reader", version: 1, voice, doc }, null, 1);
+  const a = h("a", { href: URL.createObjectURL(new Blob([data], { type: "application/json" })), download: (doc.name || "読み上げ") + ".json" });
+  document.body.append(a); a.click(); a.remove();
+});
+$("#btnOpenProj").addEventListener("click", () => $("#projFile").click());
+$("#projFile").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text());
+    if (j.app !== "voice_reader" || !j.doc) throw new Error("このアプリの作業ファイルではありません。");
+    stopAll(); doc = j.doc; Object.assign(voice, j.voice || {}); syncVoiceUI(); render(); persist(); toast("作業を開きました。", "ok");
+  } catch (err) { toast(err.message, "ng"); }
+  e.target.value = "";
+});
+
+/* =====================================================================
+   スライド（PowerPoint）
+   ===================================================================== */
+$("#pptxFile").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    $("#slideInfo").textContent = "読み込み中…";
+    const r = await fetch("/api/pptx", { method: "POST", body: f });
+    const j = await r.json(); if (!j.ok) throw new Error(j.message);
+    const blocks = [];
+    for (const sl of j.slides) {
+      const sents = sl.notes.trim() ? await splitText(sl.notes) : [];
+      blocks.push({ id: uid(), title: `${String(sl.index).padStart(2, "0")} ${sl.title || "（タイトルなし）"}${sl.hidden ? "（非表示）" : ""}`, sentences: sents });
+    }
+    stopAll();
+    doc = { name: f.name.replace(/\.pptx$/i, ""), mode: "slides", blocks };
+    const withNotes = blocks.filter(b => b.sentences.length).length;
+    $("#slideInfo").textContent = `${blocks.length}枚のスライドを読み込みました（ノートあり ${withNotes}枚、${countSent()}文）。「文章」タブで調整・再生できます。`;
+    render(); persist();
+    if (!withNotes) toast("ノートが書かれたスライドがありません。PowerPoint の「ノート」欄に原稿を書いてください。", "ng");
+    else { toast(`${withNotes}枚のスライドの原稿を読み込みました。`, "ok"); showTab("tabText"); }
+  } catch (err) { $("#slideInfo").textContent = ""; toast(err.message, "ng"); }
+  e.target.value = "";
+});
+
+/* =====================================================================
+   読み辞書・置換ルール
+   ===================================================================== */
+const WTYPES = ["名詞", "固有名詞", "動詞", "形容詞", "接尾辞"];
+function dictRow(r = {}) {
+  const tr = h("tr");
+  const surf = h("input", { type: "text", value: r["表記"] || "" });
+  const yomi = h("input", { type: "text", value: r["読み"] || "", placeholder: "カタカナ" });
+  const acc = h("input", { type: "number", min: 0, max: 30, value: r["アクセント"] ?? 0 });
+  const wt = h("select", {}, ...WTYPES.map(x => h("option", { value: x }, x))); wt.value = WTYPES.includes(r["品詞"]) ? r["品詞"] : "名詞";
+  const pr = h("input", { type: "number", min: 0, max: 10, value: r["優先度"] ?? 8 });
+  const memo = h("input", { type: "text", value: r["メモ"] || "" });
+  tr.append(h("td", {}, surf), h("td", {}, yomi), h("td", {}, acc), h("td", {}, wt), h("td", {}, pr), h("td", {}, memo),
+    h("td", {}, h("button", { class: "sm", title: "試し読み", onclick: () => tryWord(yomi.value, +acc.value) }, "▶"),
+      h("button", { class: "sm", title: "削除", onclick: () => tr.remove() }, "✕")));
+  tr.get = () => ({ "表記": surf.value.trim(), "読み": yomi.value.trim(), "アクセント": acc.value, "品詞": wt.value, "優先度": pr.value, "メモ": memo.value });
+  return tr;
+}
+function buildDictTable(rows, weak = []) {
+  const tb = $("#dictTable tbody"); tb.innerHTML = "";
+  rows.forEach(r => { const tr = dictRow(r); if (weak.includes(r["表記"])) tr.style.background = "#fde2e2"; tb.append(tr); });
+  if (!rows.length) tb.append(dictRow());
+}
+async function tryWord(yomi, acc) {
+  const pk = parseKana(yomi.replace(/ー/g, "ー"));
+  if (!pk.phrases.length) return toast("読みを入れてください。");
+  const p = { moras: pk.phrases.flatMap(x => x.moras), accent: 0 };
+  p.accent = acc > 0 && acc <= p.moras.length ? acc : p.moras.length;
+  try {
+    stopAll();
+    const a = await fetchAudio({ style_id: voice.style_id, text: "", kana: buildKana({ phrases: [p], question: false }), params: voice.params, offsets: [] });
+    previewAudio = new Audio(a.url); previewAudio.play();
+  } catch (e) { toast(e.message, "ng"); }
+}
+$("#btnDictAdd").addEventListener("click", () => { const r = dictRow(); $("#dictTable tbody").append(r); r.querySelector("input").focus(); });
+$("#btnDictSave").addEventListener("click", async () => {
+  const rows = $$("#dictTable tbody tr").map(tr => tr.get()).filter(r => r["表記"] || r["読み"]);
+  const r = await api("/api/dictionary", { rows });
+  if (r.dictionary) { S.dictionary = r.dictionary; buildDictTable(r.dictionary, r.weak || []); }
+  toast(r.message, r.ok ? "ok" : "ng");
+  if (r.dictionary) afterReadingChange();
+});
+function replRow(r = {}) {
+  const tr = h("tr");
+  const b = h("input", { type: "text", value: r["置換前"] || "" }), a = h("input", { type: "text", value: r["置換後"] || "" });
+  const k = h("select", {}, h("option", {}, "文字"), h("option", {}, "正規表現")); k.value = r["種類"] || "文字";
+  const m = h("input", { type: "text", value: r["メモ"] || "" });
+  tr.append(h("td", {}, b), h("td", {}, a), h("td", {}, k), h("td", {}, m), h("td", {}, h("button", { class: "sm", onclick: () => tr.remove() }, "✕")));
+  tr.get = () => ({ "置換前": b.value, "置換後": a.value, "種類": k.value, "メモ": m.value });
+  return tr;
+}
+function buildReplTable(rows) { const tb = $("#replTable tbody"); tb.innerHTML = ""; rows.forEach(r => tb.append(replRow(r))); }
+$("#btnReplAdd").addEventListener("click", () => $("#replTable tbody").append(replRow()));
+$("#btnReplSave").addEventListener("click", async () => {
+  const r = await api("/api/replace", { rows: $$("#replTable tbody tr").map(tr => tr.get()) });
+  if (r.replace) { S.replace = r.replace; buildReplTable(r.replace); afterReadingChange(); }
+  toast(r.message, r.ok ? "ok" : "ng");
+});
+function afterReadingChange() {   // 読みが変わるので、自動の読みとキャッシュを捨てる
+  clearCache();
+  for (const b of doc.blocks) for (const s of b.sentences) s.auto = "";
+  render(); persist();
+}
+/* 文字を選んで「辞書に登録」 */
+document.addEventListener("mouseup", e => {
+  const btn = $("#selAdd");
+  if (e.target === btn) return;
+  setTimeout(() => {
+    const sel = window.getSelection(); const t = sel.toString().trim();
+    if (!t || t.length > 30 || !sel.anchorNode || !sel.anchorNode.parentElement?.closest(".tx")) { btn.style.display = "none"; return; }
+    const r = sel.getRangeAt(0).getBoundingClientRect();
+    btn.style.left = (r.left + scrollX) + "px"; btn.style.top = (r.bottom + scrollY + 4) + "px"; btn.style.display = "block";
+    btn.dataset.word = t;
+  }, 10);
+});
+$("#selAdd").addEventListener("click", () => {
+  const w = $("#selAdd").dataset.word; $("#selAdd").style.display = "none";
+  showTab("tabDict");
+  const r = dictRow({ "表記": w }); $("#dictTable tbody").prepend(r); r.querySelectorAll("input")[1].focus();
+  toast(`「${w}」の読みをカタカナで入れて「保存して反映」を押してください。`);
+});
+
+/* =====================================================================
+   規約・クレジット
+   ===================================================================== */
+function buildTerms() {
+  const tb = $("#termsTable tbody"); tb.innerHTML = "";
+  for (const sp of S.voices) tb.append(h("tr", { class: sp.usable ? "" : "dis" }, h("td", {}, sp.name), h("td", {}, sp.credit),
+    h("td", {}, h("span", { class: "pill " + (sp.corporate === "可" ? "ok" : "ng") }, sp.corporate)),
+    h("td", { class: "muted" }, sp.condition || ""), h("td", {}, sp.url ? h("span", { class: "muted", style: "word-break:break-all" }, sp.url) : "")));
+}
+function creditList() {
+  const ids = new Set([voice.style_id]);
+  for (const b of doc.blocks) for (const s of b.sentences) if (s.style != null) ids.add(s.style);
+  const out = [];
+  for (const id of ids) { const v = styleIdx.get(+id); if (v && !out.includes(v.sp.credit)) out.push(v.sp.credit); }
+  return out;
+}
+function updateCredits() { if (S) $("#credits").textContent = creditList().join(" ／ ") || "—"; }
+
+/* =====================================================================
+   タブ・自動保存
+   ===================================================================== */
+function showTab(id) {
+  $$("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === id));
+  $$(".tab").forEach(t => t.classList.toggle("on", t.id === id));
+}
+$$("#tabs button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+let persistTimer = null;
+function persist() {
+  clearTimeout(persistTimer);
+  persistTimer = setTimeout(() => {
+    try { localStorage.setItem("voice_reader_v1", JSON.stringify({ voice, doc, src: $("#srcText").value })); } catch (e) {}
+  }, 400);
+}
+function restore() {
+  try {
+    const j = JSON.parse(localStorage.getItem("voice_reader_v1") || "null");
+    if (!j) return;
+    if (j.doc && Array.isArray(j.doc.blocks)) doc = j.doc;
+    if (j.voice) Object.assign(voice, j.voice);
+    if (j.src) $("#srcText").value = j.src;
+  } catch (e) {}
+}
+$("#srcText").addEventListener("input", persist);
+
+restore();
+render();
+refreshState(true).then(() => render());
+</script>
+</body>
+</html>

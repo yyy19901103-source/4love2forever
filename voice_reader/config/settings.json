@@ -1,0 +1,16 @@
+{
+  "_comment_1": "やさしい読み上げ の設定。変更後はアプリを再起動してください。",
+  "port": 8770,
+  "_comment_port": "画面のポート番号。使用中なら自動で次の番号を使います",
+  "open_browser": true,
+  "cpu_threads": 0,
+  "_comment_cpu_threads": "音声合成に使うCPUの数。0 = 自動（最大4）",
+  "max_loaded_models": 4,
+  "_comment_max_loaded_models": "同時にメモリに置く音声モデルの数。メモリが少ないPCは 2 にしてください",
+  "corporate_use": true,
+  "_comment_corporate_use": "true: 企業での利用に事前確認が必要な声を選べなくします（会社で使うときは true のまま）",
+  "max_sentence_chars": 120,
+  "_comment_max_sentence_chars": "これより長い文は読点（、）で分けて読みます",
+  "max_text_chars": 50000,
+  "sample_text": "こんにちは。本日の作業内容をご説明します。落ち着いて、一つずつ進めましょう。"
+}

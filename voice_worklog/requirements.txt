@@ -1,0 +1,6 @@
+# Runtime packages (installed by setup.bat). ASCII-only on purpose:
+# old pip decodes this file with the Windows code page (cp932).
+sherpa-onnx==2.0.3
+numpy>=1.24,<3
+# Kanji reading match (optional; the app falls back automatically if missing)
+pyopenjtalk-plus==0.4.1.post10

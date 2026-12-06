@@ -1,0 +1,6 @@
+# Build packages (installed by setup.bat / build_exe.bat). ASCII-only on purpose.
+-r requirements.txt
+pyinstaller==6.22.3
+pytest>=7
+# Use the Windows certificate store for downloads behind an SSL-inspecting proxy
+truststore>=0.9
