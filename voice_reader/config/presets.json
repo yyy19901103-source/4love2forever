@@ -1,0 +1,122 @@
+[
+ {
+  "name": "やさしいお姉さん（落ち着かせる）",
+  "style_id": 16,
+  "params": {
+   "speed": 0.9,
+   "pitch": -0.02,
+   "intonation": 0.85,
+   "volume": 1.0,
+   "pause": 0.5,
+   "gap": 0.8,
+   "pre": 0.1,
+   "post": 0.15
+  },
+  "note": "九州そら（ノーマル）。ゆっくり・抑揚控えめ・間を長めにして、気持ちを落ち着かせる話し方。九州そらは読点の間が長い声（実測 約1.1秒）のため、間を0.5倍にしています"
+ },
+ {
+  "name": "やさしいお姉さん（ささやき）",
+  "style_id": 19,
+  "params": {
+   "speed": 0.9,
+   "pitch": 0.0,
+   "intonation": 1.0,
+   "volume": 1.3,
+   "pause": 0.3,
+   "gap": 0.8,
+   "pre": 0.1,
+   "post": 0.15
+  },
+  "note": "九州そら（ささやき）。耳元でささやく声。音量を少し上げています。読点の間が長い声（実測 約1.9秒）のため、0.3倍にしています"
+ },
+ {
+  "name": "かわいい（明るい）",
+  "style_id": 8,
+  "params": {
+   "speed": 1.05,
+   "pitch": 0.0,
+   "intonation": 1.15,
+   "volume": 1.0,
+   "pause": 1.0,
+   "gap": 0.4,
+   "pre": 0.1,
+   "post": 0.1
+  },
+  "note": "春日部つむぎ（ノーマル）。高めで明るい声"
+ },
+ {
+  "name": "かわいい（あまあま）",
+  "style_id": 0,
+  "params": {
+   "speed": 1.0,
+   "pitch": 0.0,
+   "intonation": 1.1,
+   "volume": 1.0,
+   "pause": 1.0,
+   "gap": 0.45,
+   "pre": 0.1,
+   "post": 0.1
+  },
+  "note": "四国めたん（あまあま）"
+ },
+ {
+  "name": "かわいい（元気・アニメ風）",
+  "style_id": 3,
+  "params": {
+   "speed": 1.05,
+   "pitch": 0.0,
+   "intonation": 1.2,
+   "volume": 1.0,
+   "pause": 1.0,
+   "gap": 0.4,
+   "pre": 0.1,
+   "post": 0.1
+  },
+  "note": "ずんだもん（ノーマル）"
+ },
+ {
+  "name": "OL（はきはき案内）",
+  "style_id": 14,
+  "params": {
+   "speed": 1.05,
+   "pitch": 0.0,
+   "intonation": 1.0,
+   "volume": 1.0,
+   "pause": 0.9,
+   "gap": 0.35,
+   "pre": 0.1,
+   "post": 0.1
+  },
+  "note": "冥鳴ひまり（ノーマル）。落ち着いた大人の女性の声で、テンポよく案内"
+ },
+ {
+  "name": "OL（丁寧な説明）",
+  "style_id": 9,
+  "params": {
+   "speed": 0.95,
+   "pitch": 0.0,
+   "intonation": 0.95,
+   "volume": 1.0,
+   "pause": 1.1,
+   "gap": 0.5,
+   "pre": 0.1,
+   "post": 0.1
+  },
+  "note": "波音リツ（ノーマル）。やや低めで聞き取りやすい声。手順書やスライドの説明向け"
+ },
+ {
+  "name": "アナウンス（館内放送風）",
+  "style_id": 10005,
+  "params": {
+   "speed": 0.95,
+   "pitch": 0.0,
+   "intonation": 0.9,
+   "volume": 1.0,
+   "pause": 1.2,
+   "gap": 0.6,
+   "pre": 0.2,
+   "post": 0.2
+  },
+  "note": "VOICEVOX Nemo 女声1。癖の少ない声"
+ }
+]

@@ -1,0 +1,1235 @@
+[
+{
+"file": "0.vvm",
+"speaker": "四国めたん",
+"style": "ノーマル",
+"id": 2,
+"hz": 316.6,
+"pitch_sd": 0.158,
+"mora_ms": 122.2
+},
+{
+"file": "0.vvm",
+"speaker": "四国めたん",
+"style": "あまあま",
+"id": 0,
+"hz": 324.3,
+"pitch_sd": 0.148,
+"mora_ms": 127.6
+},
+{
+"file": "0.vvm",
+"speaker": "四国めたん",
+"style": "ツンツン",
+"id": 6,
+"hz": 310.5,
+"pitch_sd": 0.145,
+"mora_ms": 121.4
+},
+{
+"file": "0.vvm",
+"speaker": "四国めたん",
+"style": "セクシー",
+"id": 4,
+"hz": 318.7,
+"pitch_sd": 0.14,
+"mora_ms": 142.3
+},
+{
+"file": "0.vvm",
+"speaker": "ずんだもん",
+"style": "ノーマル",
+"id": 3,
+"hz": 360.8,
+"pitch_sd": 0.201,
+"mora_ms": 139.3
+},
+{
+"file": "0.vvm",
+"speaker": "ずんだもん",
+"style": "あまあま",
+"id": 1,
+"hz": 376.8,
+"pitch_sd": 0.19,
+"mora_ms": 157.9
+},
+{
+"file": "0.vvm",
+"speaker": "ずんだもん",
+"style": "ツンツン",
+"id": 7,
+"hz": 359.5,
+"pitch_sd": 0.149,
+"mora_ms": 134.5
+},
+{
+"file": "0.vvm",
+"speaker": "ずんだもん",
+"style": "セクシー",
+"id": 5,
+"hz": 373.4,
+"pitch_sd": 0.192,
+"mora_ms": 158.4
+},
+{
+"file": "0.vvm",
+"speaker": "春日部つむぎ",
+"style": "ノーマル",
+"id": 8,
+"hz": 358.9,
+"pitch_sd": 0.175,
+"mora_ms": 120.6
+},
+{
+"file": "0.vvm",
+"speaker": "雨晴はう",
+"style": "ノーマル",
+"id": 10,
+"hz": 395.7,
+"pitch_sd": 0.121,
+"mora_ms": 131.3
+},
+{
+"file": "1.vvm",
+"speaker": "冥鳴ひまり",
+"style": "ノーマル",
+"id": 14,
+"hz": 256.8,
+"pitch_sd": 0.119,
+"mora_ms": 120.3
+},
+{
+"file": "2.vvm",
+"speaker": "九州そら",
+"style": "ノーマル",
+"id": 16,
+"hz": 254.1,
+"pitch_sd": 0.187,
+"mora_ms": 165.7
+},
+{
+"file": "2.vvm",
+"speaker": "九州そら",
+"style": "あまあま",
+"id": 15,
+"hz": 328.8,
+"pitch_sd": 0.15,
+"mora_ms": 190.7
+},
+{
+"file": "2.vvm",
+"speaker": "九州そら",
+"style": "ツンツン",
+"id": 18,
+"hz": 279.2,
+"pitch_sd": 0.179,
+"mora_ms": 186.8
+},
+{
+"file": "2.vvm",
+"speaker": "九州そら",
+"style": "セクシー",
+"id": 17,
+"hz": 289.2,
+"pitch_sd": 0.172,
+"mora_ms": 162.3
+},
+{
+"file": "3.vvm",
+"speaker": "波音リツ",
+"style": "ノーマル",
+"id": 9,
+"hz": 245.3,
+"pitch_sd": 0.188,
+"mora_ms": 120.3
+},
+{
+"file": "3.vvm",
+"speaker": "波音リツ",
+"style": "クイーン",
+"id": 65,
+"hz": 288.3,
+"pitch_sd": 0.205,
+"mora_ms": 136.2
+},
+{
+"file": "3.vvm",
+"speaker": "中国うさぎ",
+"style": "ノーマル",
+"id": 61,
+"hz": 231.1,
+"pitch_sd": 0.123,
+"mora_ms": 149.7
+},
+{
+"file": "3.vvm",
+"speaker": "中国うさぎ",
+"style": "おどろき",
+"id": 62,
+"hz": 293.4,
+"pitch_sd": 0.096,
+"mora_ms": 131.8
+},
+{
+"file": "3.vvm",
+"speaker": "中国うさぎ",
+"style": "こわがり",
+"id": 63,
+"hz": 316.9,
+"pitch_sd": 0.067,
+"mora_ms": 139.5
+},
+{
+"file": "3.vvm",
+"speaker": "中国うさぎ",
+"style": "へろへろ",
+"id": 64,
+"hz": 265.8,
+"pitch_sd": 0.069,
+"mora_ms": 142.1
+},
+{
+"file": "4.vvm",
+"speaker": "玄野武宏",
+"style": "ノーマル",
+"id": 11,
+"hz": 143.7,
+"pitch_sd": 0.175,
+"mora_ms": 108.3
+},
+{
+"file": "4.vvm",
+"speaker": "剣崎雌雄",
+"style": "ノーマル",
+"id": 21,
+"hz": 138.7,
+"pitch_sd": 0.186,
+"mora_ms": 121.1
+},
+{
+"file": "5.vvm",
+"speaker": "四国めたん",
+"style": "ささやき",
+"id": 36,
+"hz": 1.0,
+"pitch_sd": 0.003,
+"mora_ms": 125.1
+},
+{
+"file": "5.vvm",
+"speaker": "四国めたん",
+"style": "ヒソヒソ",
+"id": 37,
+"hz": 235.8,
+"pitch_sd": 0.134,
+"mora_ms": 123.5
+},
+{
+"file": "5.vvm",
+"speaker": "ずんだもん",
+"style": "ささやき",
+"id": 22,
+"hz": 1.0,
+"pitch_sd": 0.037,
+"mora_ms": 130.1
+},
+{
+"file": "5.vvm",
+"speaker": "ずんだもん",
+"style": "ヒソヒソ",
+"id": 38,
+"hz": 252.9,
+"pitch_sd": 0.063,
+"mora_ms": 127.8
+},
+{
+"file": "5.vvm",
+"speaker": "九州そら",
+"style": "ささやき",
+"id": 19,
+"hz": 1.0,
+"pitch_sd": 0.011,
+"mora_ms": 191.7
+},
+{
+"file": "6.vvm",
+"speaker": "No.7",
+"style": "ノーマル",
+"id": 29,
+"hz": 248.4,
+"pitch_sd": 0.184,
+"mora_ms": 114.0
+},
+{
+"file": "6.vvm",
+"speaker": "No.7",
+"style": "アナウンス",
+"id": 30,
+"hz": 210.2,
+"pitch_sd": 0.19,
+"mora_ms": 115.4
+},
+{
+"file": "6.vvm",
+"speaker": "No.7",
+"style": "読み聞かせ",
+"id": 31,
+"hz": 221.0,
+"pitch_sd": 0.155,
+"mora_ms": 165.8
+},
+{
+"file": "7.vvm",
+"speaker": "後鬼",
+"style": "人間ver.",
+"id": 27,
+"hz": 264.6,
+"pitch_sd": 0.171,
+"mora_ms": 148.9
+},
+{
+"file": "7.vvm",
+"speaker": "後鬼",
+"style": "ぬいぐるみver.",
+"id": 28,
+"hz": 333.4,
+"pitch_sd": 0.235,
+"mora_ms": 187.3
+},
+{
+"file": "8.vvm",
+"speaker": "WhiteCUL",
+"style": "ノーマル",
+"id": 23,
+"hz": 263.7,
+"pitch_sd": 0.157,
+"mora_ms": 133.3
+},
+{
+"file": "8.vvm",
+"speaker": "WhiteCUL",
+"style": "たのしい",
+"id": 24,
+"hz": 303.3,
+"pitch_sd": 0.168,
+"mora_ms": 120.7
+},
+{
+"file": "8.vvm",
+"speaker": "WhiteCUL",
+"style": "かなしい",
+"id": 25,
+"hz": 252.1,
+"pitch_sd": 0.074,
+"mora_ms": 137.8
+},
+{
+"file": "8.vvm",
+"speaker": "WhiteCUL",
+"style": "びえーん",
+"id": 26,
+"hz": 383.5,
+"pitch_sd": 0.152,
+"mora_ms": 134.2
+},
+{
+"file": "9.vvm",
+"speaker": "白上虎太郎",
+"style": "ふつう",
+"id": 12,
+"hz": 166.6,
+"pitch_sd": 0.193,
+"mora_ms": 127.3
+},
+{
+"file": "9.vvm",
+"speaker": "白上虎太郎",
+"style": "わーい",
+"id": 32,
+"hz": 229.1,
+"pitch_sd": 0.154,
+"mora_ms": 132.5
+},
+{
+"file": "9.vvm",
+"speaker": "白上虎太郎",
+"style": "びくびく",
+"id": 33,
+"hz": 258.1,
+"pitch_sd": 0.128,
+"mora_ms": 140.0
+},
+{
+"file": "9.vvm",
+"speaker": "白上虎太郎",
+"style": "おこ",
+"id": 34,
+"hz": 221.0,
+"pitch_sd": 0.178,
+"mora_ms": 131.0
+},
+{
+"file": "9.vvm",
+"speaker": "白上虎太郎",
+"style": "びえーん",
+"id": 35,
+"hz": 284.1,
+"pitch_sd": 0.074,
+"mora_ms": 182.9
+},
+{
+"file": "10.vvm",
+"speaker": "玄野武宏",
+"style": "喜び",
+"id": 39,
+"hz": 205.6,
+"pitch_sd": 0.165,
+"mora_ms": 103.5
+},
+{
+"file": "10.vvm",
+"speaker": "玄野武宏",
+"style": "ツンギレ",
+"id": 40,
+"hz": 167.5,
+"pitch_sd": 0.176,
+"mora_ms": 103.9
+},
+{
+"file": "10.vvm",
+"speaker": "玄野武宏",
+"style": "悲しみ",
+"id": 41,
+"hz": 123.8,
+"pitch_sd": 0.098,
+"mora_ms": 126.7
+},
+{
+"file": "10.vvm",
+"speaker": "ちび式じい",
+"style": "ノーマル",
+"id": 42,
+"hz": 137.1,
+"pitch_sd": 0.384,
+"mora_ms": 165.1
+},
+{
+"file": "11.vvm",
+"speaker": "櫻歌ミコ",
+"style": "ノーマル",
+"id": 43,
+"hz": 276.7,
+"pitch_sd": 0.156,
+"mora_ms": 134.6
+},
+{
+"file": "11.vvm",
+"speaker": "櫻歌ミコ",
+"style": "第二形態",
+"id": 44,
+"hz": 189.8,
+"pitch_sd": 0.073,
+"mora_ms": 143.5
+},
+{
+"file": "11.vvm",
+"speaker": "櫻歌ミコ",
+"style": "ロリ",
+"id": 45,
+"hz": 252.7,
+"pitch_sd": 0.088,
+"mora_ms": 195.9
+},
+{
+"file": "11.vvm",
+"speaker": "ナースロボ＿タイプＴ",
+"style": "ノーマル",
+"id": 47,
+"hz": 269.8,
+"pitch_sd": 0.131,
+"mora_ms": 134.1
+},
+{
+"file": "11.vvm",
+"speaker": "ナースロボ＿タイプＴ",
+"style": "楽々",
+"id": 48,
+"hz": 312.1,
+"pitch_sd": 0.146,
+"mora_ms": 130.5
+},
+{
+"file": "11.vvm",
+"speaker": "ナースロボ＿タイプＴ",
+"style": "恐怖",
+"id": 49,
+"hz": 302.2,
+"pitch_sd": 0.077,
+"mora_ms": 166.1
+},
+{
+"file": "11.vvm",
+"speaker": "ナースロボ＿タイプＴ",
+"style": "内緒話",
+"id": 50,
+"hz": 1.0,
+"pitch_sd": 0.0,
+"mora_ms": 143.3
+},
+{
+"file": "12.vvm",
+"speaker": "†聖騎士 紅桜†",
+"style": "ノーマル",
+"id": 51,
+"hz": 157.7,
+"pitch_sd": 0.24,
+"mora_ms": 109.3
+},
+{
+"file": "12.vvm",
+"speaker": "雀松朱司",
+"style": "ノーマル",
+"id": 52,
+"hz": 112.2,
+"pitch_sd": 0.107,
+"mora_ms": 120.5
+},
+{
+"file": "12.vvm",
+"speaker": "麒ヶ島宗麟",
+"style": "ノーマル",
+"id": 53,
+"hz": 143.1,
+"pitch_sd": 0.231,
+"mora_ms": 116.1
+},
+{
+"file": "13.vvm",
+"speaker": "春歌ナナ",
+"style": "ノーマル",
+"id": 54,
+"hz": 341.1,
+"pitch_sd": 0.199,
+"mora_ms": 133.2
+},
+{
+"file": "13.vvm",
+"speaker": "猫使アル",
+"style": "ノーマル",
+"id": 55,
+"hz": 245.3,
+"pitch_sd": 0.203,
+"mora_ms": 118.1
+},
+{
+"file": "13.vvm",
+"speaker": "猫使アル",
+"style": "おちつき",
+"id": 56,
+"hz": 233.8,
+"pitch_sd": 0.191,
+"mora_ms": 119.3
+},
+{
+"file": "13.vvm",
+"speaker": "猫使アル",
+"style": "うきうき",
+"id": 57,
+"hz": 264.1,
+"pitch_sd": 0.211,
+"mora_ms": 117.2
+},
+{
+"file": "13.vvm",
+"speaker": "猫使ビィ",
+"style": "ノーマル",
+"id": 58,
+"hz": 362.7,
+"pitch_sd": 0.177,
+"mora_ms": 130.2
+},
+{
+"file": "13.vvm",
+"speaker": "猫使ビィ",
+"style": "おちつき",
+"id": 59,
+"hz": 299.0,
+"pitch_sd": 0.088,
+"mora_ms": 127.6
+},
+{
+"file": "13.vvm",
+"speaker": "猫使ビィ",
+"style": "人見知り",
+"id": 60,
+"hz": 354.6,
+"pitch_sd": 0.075,
+"mora_ms": 130.5
+},
+{
+"file": "14.vvm",
+"speaker": "栗田まろん",
+"style": "ノーマル",
+"id": 67,
+"hz": 164.8,
+"pitch_sd": 0.15,
+"mora_ms": 118.5
+},
+{
+"file": "14.vvm",
+"speaker": "あいえるたん",
+"style": "ノーマル",
+"id": 68,
+"hz": 353.6,
+"pitch_sd": 0.185,
+"mora_ms": 131.1
+},
+{
+"file": "14.vvm",
+"speaker": "満別花丸",
+"style": "ノーマル",
+"id": 69,
+"hz": 296.1,
+"pitch_sd": 0.178,
+"mora_ms": 110.3
+},
+{
+"file": "14.vvm",
+"speaker": "満別花丸",
+"style": "元気",
+"id": 70,
+"hz": 421.8,
+"pitch_sd": 0.128,
+"mora_ms": 112.8
+},
+{
+"file": "14.vvm",
+"speaker": "満別花丸",
+"style": "ささやき",
+"id": 71,
+"hz": 42.6,
+"pitch_sd": 0.657,
+"mora_ms": 108.4
+},
+{
+"file": "14.vvm",
+"speaker": "満別花丸",
+"style": "ぶりっ子",
+"id": 72,
+"hz": 365.9,
+"pitch_sd": 0.157,
+"mora_ms": 111.2
+},
+{
+"file": "14.vvm",
+"speaker": "満別花丸",
+"style": "ボーイ",
+"id": 73,
+"hz": 211.9,
+"pitch_sd": 0.104,
+"mora_ms": 108.4
+},
+{
+"file": "14.vvm",
+"speaker": "琴詠ニア",
+"style": "ノーマル",
+"id": 74,
+"hz": 310.4,
+"pitch_sd": 0.19,
+"mora_ms": 131.4
+},
+{
+"file": "15.vvm",
+"speaker": "ずんだもん",
+"style": "ヘロヘロ",
+"id": 75,
+"hz": 338.9,
+"pitch_sd": 0.158,
+"mora_ms": 179.4
+},
+{
+"file": "15.vvm",
+"speaker": "ずんだもん",
+"style": "なみだめ",
+"id": 76,
+"hz": 533.9,
+"pitch_sd": 0.068,
+"mora_ms": 169.2
+},
+{
+"file": "15.vvm",
+"speaker": "青山龍星",
+"style": "ノーマル",
+"id": 13,
+"hz": 104.8,
+"pitch_sd": 0.196,
+"mora_ms": 117.0
+},
+{
+"file": "15.vvm",
+"speaker": "青山龍星",
+"style": "熱血",
+"id": 81,
+"hz": 136.0,
+"pitch_sd": 0.233,
+"mora_ms": 118.0
+},
+{
+"file": "15.vvm",
+"speaker": "青山龍星",
+"style": "不機嫌",
+"id": 82,
+"hz": 95.8,
+"pitch_sd": 0.106,
+"mora_ms": 126.8
+},
+{
+"file": "15.vvm",
+"speaker": "青山龍星",
+"style": "喜び",
+"id": 83,
+"hz": 106.3,
+"pitch_sd": 0.188,
+"mora_ms": 116.2
+},
+{
+"file": "15.vvm",
+"speaker": "青山龍星",
+"style": "しっとり",
+"id": 84,
+"hz": 73.0,
+"pitch_sd": 0.73,
+"mora_ms": 118.7
+},
+{
+"file": "15.vvm",
+"speaker": "青山龍星",
+"style": "かなしみ",
+"id": 85,
+"hz": 101.0,
+"pitch_sd": 0.101,
+"mora_ms": 119.2
+},
+{
+"file": "15.vvm",
+"speaker": "青山龍星",
+"style": "囁き",
+"id": 86,
+"hz": 1.0,
+"pitch_sd": 0.026,
+"mora_ms": 121.4
+},
+{
+"file": "15.vvm",
+"speaker": "もち子さん",
+"style": "ノーマル",
+"id": 20,
+"hz": 288.1,
+"pitch_sd": 0.15,
+"mora_ms": 125.7
+},
+{
+"file": "15.vvm",
+"speaker": "もち子さん",
+"style": "セクシー／あん子",
+"id": 66,
+"hz": 252.9,
+"pitch_sd": 0.151,
+"mora_ms": 137.6
+},
+{
+"file": "15.vvm",
+"speaker": "もち子さん",
+"style": "泣き",
+"id": 77,
+"hz": 330.7,
+"pitch_sd": 0.09,
+"mora_ms": 142.6
+},
+{
+"file": "15.vvm",
+"speaker": "もち子さん",
+"style": "怒り",
+"id": 78,
+"hz": 317.8,
+"pitch_sd": 0.14,
+"mora_ms": 143.5
+},
+{
+"file": "15.vvm",
+"speaker": "もち子さん",
+"style": "喜び",
+"id": 79,
+"hz": 328.3,
+"pitch_sd": 0.104,
+"mora_ms": 165.4
+},
+{
+"file": "15.vvm",
+"speaker": "もち子さん",
+"style": "のんびり",
+"id": 80,
+"hz": 276.3,
+"pitch_sd": 0.149,
+"mora_ms": 202.5
+},
+{
+"file": "15.vvm",
+"speaker": "小夜/SAYO",
+"style": "ノーマル",
+"id": 46,
+"hz": 301.2,
+"pitch_sd": 0.115,
+"mora_ms": 135.3
+},
+{
+"file": "16.vvm",
+"speaker": "後鬼",
+"style": "人間（怒り）ver.",
+"id": 87,
+"hz": 309.2,
+"pitch_sd": 0.207,
+"mora_ms": 139.4
+},
+{
+"file": "16.vvm",
+"speaker": "後鬼",
+"style": "鬼ver.",
+"id": 88,
+"hz": 200.5,
+"pitch_sd": 0.122,
+"mora_ms": 123.1
+},
+{
+"file": "17.vvm",
+"speaker": "Voidoll",
+"style": "ノーマル",
+"id": 89,
+"hz": 308.6,
+"pitch_sd": 0.081,
+"mora_ms": 135.5
+},
+{
+"file": "18.vvm",
+"speaker": "ぞん子",
+"style": "ノーマル",
+"id": 90,
+"hz": 282.6,
+"pitch_sd": 0.218,
+"mora_ms": 137.3
+},
+{
+"file": "18.vvm",
+"speaker": "ぞん子",
+"style": "低血圧",
+"id": 91,
+"hz": 263.1,
+"pitch_sd": 0.147,
+"mora_ms": 173.1
+},
+{
+"file": "18.vvm",
+"speaker": "ぞん子",
+"style": "覚醒",
+"id": 92,
+"hz": 306.4,
+"pitch_sd": 0.228,
+"mora_ms": 142.1
+},
+{
+"file": "18.vvm",
+"speaker": "ぞん子",
+"style": "実況風",
+"id": 93,
+"hz": 376.3,
+"pitch_sd": 0.216,
+"mora_ms": 120.4
+},
+{
+"file": "18.vvm",
+"speaker": "中部つるぎ",
+"style": "ノーマル",
+"id": 94,
+"hz": 199.0,
+"pitch_sd": 0.172,
+"mora_ms": 121.8
+},
+{
+"file": "18.vvm",
+"speaker": "中部つるぎ",
+"style": "怒り",
+"id": 95,
+"hz": 243.0,
+"pitch_sd": 0.179,
+"mora_ms": 124.2
+},
+{
+"file": "18.vvm",
+"speaker": "中部つるぎ",
+"style": "ヒソヒソ",
+"id": 96,
+"hz": 162.4,
+"pitch_sd": 0.151,
+"mora_ms": 122.6
+},
+{
+"file": "18.vvm",
+"speaker": "中部つるぎ",
+"style": "おどおど",
+"id": 97,
+"hz": 294.2,
+"pitch_sd": 0.115,
+"mora_ms": 134.7
+},
+{
+"file": "18.vvm",
+"speaker": "中部つるぎ",
+"style": "絶望と敗北",
+"id": 98,
+"hz": 233.9,
+"pitch_sd": 0.108,
+"mora_ms": 160.7
+},
+{
+"file": "19.vvm",
+"speaker": "離途",
+"style": "ノーマル",
+"id": 99,
+"hz": 112.1,
+"pitch_sd": 0.094,
+"mora_ms": 119.5
+},
+{
+"file": "19.vvm",
+"speaker": "離途",
+"style": "シリアス",
+"id": 101,
+"hz": 97.6,
+"pitch_sd": 0.062,
+"mora_ms": 140.0
+},
+{
+"file": "19.vvm",
+"speaker": "黒沢冴白",
+"style": "ノーマル",
+"id": 100,
+"hz": 149.5,
+"pitch_sd": 0.166,
+"mora_ms": 140.2
+},
+{
+"file": "20.vvm",
+"speaker": "ユーレイちゃん",
+"style": "ノーマル",
+"id": 102,
+"hz": 349.9,
+"pitch_sd": 0.179,
+"mora_ms": 146.3
+},
+{
+"file": "20.vvm",
+"speaker": "ユーレイちゃん",
+"style": "甘々",
+"id": 103,
+"hz": 384.3,
+"pitch_sd": 0.148,
+"mora_ms": 147.2
+},
+{
+"file": "20.vvm",
+"speaker": "ユーレイちゃん",
+"style": "哀しみ",
+"id": 104,
+"hz": 334.9,
+"pitch_sd": 0.091,
+"mora_ms": 146.5
+},
+{
+"file": "20.vvm",
+"speaker": "ユーレイちゃん",
+"style": "ささやき",
+"id": 105,
+"hz": 335.2,
+"pitch_sd": 0.133,
+"mora_ms": 149.5
+},
+{
+"file": "20.vvm",
+"speaker": "ユーレイちゃん",
+"style": "ツクモちゃん",
+"id": 106,
+"hz": 270.6,
+"pitch_sd": 0.14,
+"mora_ms": 134.5
+},
+{
+"file": "21.vvm",
+"speaker": "猫使アル",
+"style": "つよつよ",
+"id": 110,
+"hz": 384.4,
+"pitch_sd": 0.258,
+"mora_ms": 113.4
+},
+{
+"file": "21.vvm",
+"speaker": "猫使アル",
+"style": "へろへろ",
+"id": 111,
+"hz": 271.9,
+"pitch_sd": 0.12,
+"mora_ms": 164.5
+},
+{
+"file": "21.vvm",
+"speaker": "猫使ビィ",
+"style": "つよつよ",
+"id": 112,
+"hz": 442.0,
+"pitch_sd": 0.204,
+"mora_ms": 123.0
+},
+{
+"file": "21.vvm",
+"speaker": "東北ずん子",
+"style": "ノーマル",
+"id": 107,
+"hz": 341.9,
+"pitch_sd": 0.168,
+"mora_ms": 135.4
+},
+{
+"file": "21.vvm",
+"speaker": "東北きりたん",
+"style": "ノーマル",
+"id": 108,
+"hz": 236.1,
+"pitch_sd": 0.163,
+"mora_ms": 120.5
+},
+{
+"file": "21.vvm",
+"speaker": "東北イタコ",
+"style": "ノーマル",
+"id": 109,
+"hz": 235.0,
+"pitch_sd": 0.17,
+"mora_ms": 140.2
+},
+{
+"file": "22.vvm",
+"speaker": "あんこもん",
+"style": "ノーマル",
+"id": 113,
+"hz": 248.6,
+"pitch_sd": 0.18,
+"mora_ms": 120.2
+},
+{
+"file": "22.vvm",
+"speaker": "あんこもん",
+"style": "つよつよ",
+"id": 114,
+"hz": 285.1,
+"pitch_sd": 0.18,
+"mora_ms": 116.1
+},
+{
+"file": "22.vvm",
+"speaker": "あんこもん",
+"style": "よわよわ",
+"id": 115,
+"hz": 352.3,
+"pitch_sd": 0.095,
+"mora_ms": 130.3
+},
+{
+"file": "22.vvm",
+"speaker": "あんこもん",
+"style": "けだるげ",
+"id": 116,
+"hz": 200.5,
+"pitch_sd": 0.097,
+"mora_ms": 152.9
+},
+{
+"file": "23.vvm",
+"speaker": "あんこもん",
+"style": "ささやき",
+"id": 117,
+"hz": 1.1,
+"pitch_sd": 0.178,
+"mora_ms": 161.6
+},
+{
+"file": "24.vvm",
+"speaker": "夜語トバリ",
+"style": "ノーマル",
+"id": 118,
+"hz": 234.8,
+"pitch_sd": 0.186,
+"mora_ms": 133.9
+},
+{
+"file": "24.vvm",
+"speaker": "夜語トバリ",
+"style": "明るい",
+"id": 119,
+"hz": 266.6,
+"pitch_sd": 0.173,
+"mora_ms": 126.1
+},
+{
+"file": "24.vvm",
+"speaker": "夜語トバリ",
+"style": "哀しみ",
+"id": 120,
+"hz": 262.2,
+"pitch_sd": 0.099,
+"mora_ms": 133.9
+},
+{
+"file": "24.vvm",
+"speaker": "夜語トバリ",
+"style": "呆れ",
+"id": 121,
+"hz": 249.7,
+"pitch_sd": 0.164,
+"mora_ms": 131.8
+},
+{
+"file": "24.vvm",
+"speaker": "暁記ミタマ",
+"style": "ノーマル",
+"id": 122,
+"hz": 197.6,
+"pitch_sd": 0.117,
+"mora_ms": 140.4
+},
+{
+"file": "24.vvm",
+"speaker": "暁記ミタマ",
+"style": "怒り",
+"id": 123,
+"hz": 191.6,
+"pitch_sd": 0.126,
+"mora_ms": 148.6
+},
+{
+"file": "24.vvm",
+"speaker": "暁記ミタマ",
+"style": "哀しみ",
+"id": 124,
+"hz": 207.9,
+"pitch_sd": 0.086,
+"mora_ms": 137.0
+},
+{
+"file": "24.vvm",
+"speaker": "暁記ミタマ",
+"style": "ささやき",
+"id": 125,
+"hz": 182.3,
+"pitch_sd": 0.097,
+"mora_ms": 125.8
+},
+{
+"file": "24.vvm",
+"speaker": "里石ユカ",
+"style": "つぼみ",
+"id": 126,
+"hz": 217.8,
+"pitch_sd": 0.093,
+"mora_ms": 115.4
+},
+{
+"file": "25.vvm",
+"speaker": "ブイブイ・コバコ",
+"style": "ノーマル",
+"id": 127,
+"hz": 298.0,
+"pitch_sd": 0.244,
+"mora_ms": 119.9
+},
+{
+"file": "n0.vvm",
+"speaker": "女声1",
+"style": "ノーマル",
+"id": 10005,
+"hz": 228.7,
+"pitch_sd": 0.153,
+"mora_ms": 116.6
+},
+{
+"file": "n0.vvm",
+"speaker": "女声2",
+"style": "ノーマル",
+"id": 10007,
+"hz": 248.7,
+"pitch_sd": 0.117,
+"mora_ms": 143.8
+},
+{
+"file": "n0.vvm",
+"speaker": "女声3",
+"style": "ノーマル",
+"id": 10004,
+"hz": 247.0,
+"pitch_sd": 0.178,
+"mora_ms": 129.6
+},
+{
+"file": "n0.vvm",
+"speaker": "女声4",
+"style": "ノーマル",
+"id": 10003,
+"hz": 187.8,
+"pitch_sd": 0.214,
+"mora_ms": 140.3
+},
+{
+"file": "n0.vvm",
+"speaker": "女声5",
+"style": "ノーマル",
+"id": 10008,
+"hz": 234.3,
+"pitch_sd": 0.178,
+"mora_ms": 129.3
+},
+{
+"file": "n0.vvm",
+"speaker": "女声6",
+"style": "ノーマル",
+"id": 10006,
+"hz": 239.3,
+"pitch_sd": 0.162,
+"mora_ms": 121.5
+},
+{
+"file": "n0.vvm",
+"speaker": "男声1",
+"style": "ノーマル",
+"id": 10001,
+"hz": 153.3,
+"pitch_sd": 0.185,
+"mora_ms": 96.3
+},
+{
+"file": "n0.vvm",
+"speaker": "男声2",
+"style": "ノーマル",
+"id": 10000,
+"hz": 131.2,
+"pitch_sd": 0.224,
+"mora_ms": 115.8
+},
+{
+"file": "n0.vvm",
+"speaker": "男声3",
+"style": "ノーマル",
+"id": 10002,
+"hz": 132.1,
+"pitch_sd": 0.18,
+"mora_ms": 112.7
+}
+]

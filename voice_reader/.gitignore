@@ -1,0 +1,8 @@
+.venv/
+build/
+dist/
+engine/
+downloads/
+*.spec
+__pycache__/
+config/my_presets.json
