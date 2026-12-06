@@ -5,7 +5,9 @@ rem   1. create Python virtual env (.venv)
 rem   2. install packages (pyinstaller, pytest, truststore)
 rem   3. download VOICEVOX CORE / ONNX Runtime / dictionary / voice models (about 1.7GB)
 rem  Requires Python 3.10 - 3.13 (64bit).
-rem  Corporate proxy:  set HTTPS_PROXY=http://proxy:port  before running.
+rem  If direct download fails (corporate proxy), it switches to browser mode:
+rem    a download page opens; files saved to your Downloads folder are collected.
+rem  Browser mode from the start:  setup.bat --browser
 rem  Only some voice models:  setup.bat --models 0,2,n0
 rem ============================================================
 setlocal
